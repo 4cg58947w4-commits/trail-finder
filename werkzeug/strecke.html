@@ -8,10 +8,10 @@
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem}input{font:inherit;padding:.5rem;width:100%;box-sizing:border-box}button{font:inherit;padding:.5rem 1rem}pre{white-space:pre-wrap;word-break:break-all;font-size:13px}label{display:block;margin:.5rem 0}</style>
 <h1>Strecke bauen</h1>
 <p>Macht aus einer Wanderroute in OpenStreetMap oder aus Wegpunkten einen Eintrag für <code>daten/strecken.json</code>: Verlauf, Länge, Höhen, Rundtour ja oder nein, Anteile der Wegarten.</p>
-<form><label>Nummern der Routen (Relation), der Reihe nach: <input name="relation"></label><label>oder Wegpunkte, mit | getrennt: <input name="punkte"></label><label>Vereinfachen auf Meter: <input name="tol" value="4"></label><label>Höhe alle Meter: <input name="schritt" value="130"></label><button>Bauen</button></form>
+<form><label>Nummern der Routen (Relation), der Reihe nach: <input name="relation"></label><label>oder Wegpunkte, mit | getrennt: <input name="punkte"></label><label>oder Zubringer vom Parkplatz für Touren, zum Beispiel W1,W6 oder alle: <input name="zubringer"></label><label>Vereinfachen auf Meter: <input name="tol" value="4"></label><label>Höhe alle Meter: <input name="schritt" value="130"></label><button>Bauen</button></form>
 <pre id="aus"></pre>
 <script type="module">
-import { abstand, alsPolylinie, polylinie, ausduennen } from '../js/strecke.js';
+import { abstand, alsPolylinie, polylinie, ausduennen, naechster, ort } from '../js/strecke.js';
 const F = new URLSearchParams(location.search), aus = document.querySelector('#aus'), TOL = +(F.get('tol') || 4), SCHRITT = +(F.get('schritt') || 130);
 for (const [k, v] of F) { const e = document.querySelector(`[name=${k}]`); if (e) e.value = v; }
 const json = async u => { const a = await fetch(u); if (!a.ok) throw Error(a.status + ' ' + u.slice(0, 120) + ' ' + (await a.text()).slice(0, 200)); return a.json(); };
@@ -24,8 +24,9 @@ async function ausRelation(id) { // Mitglieder in ihrer Reihenfolge aneinanderh�
   const art = {}, boden = {}, sac = {}, namen = {}; for (const w of teile) { const t = w.tags || {}; zaehl(art, t.highway, w.m); zaehl(boden, t.surface || 'ohne Angabe', w.m); zaehl(sac, t.sac_scale || 'ohne', w.m); zaehl(namen, t.name, w.m); }
   return { p: n.map(k => K[k]), text: `${r.tags?.name || id} [${r.tags?.ref || ''}] ${r.tags?.operator || ''} roundtrip=${r.tags?.roundtrip || '-'}\nWegart km: ${rangliste(art)}\nBoden km: ${rangliste(boden)}\nSAC km: ${rangliste(sac)}\nNamen km: ${rangliste(namen)}\nLücken m: ${luecken.join(', ') || 'keine'}` };
 }
-async function ausPunkten(t) { // Fußweg zwischen den Punkten, darf Pfade bis T5 nehmen
-  const o = t.split('|').map(x => x.split(',').map(Number)), f = { locations: o.map(([lat, lon], i) => ({ lat, lon, type: i && i < o.length - 1 ? 'via' : 'break' })), costing: 'pedestrian', costing_options: { pedestrian: { max_hiking_difficulty: 5, walkway_factor: .6, use_tracks: 1, sidewalk_factor: .9, alley_factor: 2 } }, units: 'km', language: 'de-DE' };
+async function ausPunkten(t) { // Fußweg zwischen den Punkten, darf Pfade bis T5 nehmen. Der Dienst nimmt höchstens 10 Punkte auf einmal
+  const alle = t.split('|').map(x => x.split(',').map(Number)); if (alle.length > 10) { const r = { p: [], text: '' }; for (let i = 0; i < alle.length - 1; i += 9) { const x = await ausPunkten(alle.slice(i, i + 10).join('|')); r.p.push(...(r.p.length ? x.p.slice(1) : x.p)); r.text += x.text + '\n'; } return r; }
+  const o = alle, f = { locations: o.map(([lat, lon], i) => ({ lat, lon, type: i && i < o.length - 1 ? 'via' : 'break' })), costing: 'pedestrian', costing_options: { pedestrian: { max_hiking_difficulty: 5, walkway_factor: .6, use_tracks: 1, sidewalk_factor: .9, alley_factor: 2 } }, units: 'km', language: 'de-DE' };
   const j = await json('https://valhalla1.openstreetmap.de/route?json=' + encodeURIComponent(JSON.stringify(f))), p = [], namen = {}; for (const l of j.trip.legs) { const q = polylinie6(l.shape); p.push(...(p.length ? q.slice(1) : q)); for (const m of l.maneuvers) zaehl(namen, (m.street_names || ['ohne Namen'])[0], m.length * 1000); } return { p, text: 'Namen km: ' + rangliste(namen) };
 }
 const polylinie6 = s => polylinie(s).map(([a, b]) => [a / 10, b / 10]);
@@ -34,8 +35,14 @@ async function hoehen(p, schritt) {
   const o = s.map(d => { while (i < m.length - 1 && m[i] < d) i++; const f = (d - m[i - 1]) / Math.max(.01, m[i] - m[i - 1]); return { lat: +(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f).toFixed(5), lon: +(p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f).toFixed(5) }; }), h = [];
   for (let k = 0; k < o.length; k += 60) h.push(...(await json('https://valhalla1.openstreetmap.de/height?json=' + encodeURIComponent(JSON.stringify({ shape: o.slice(k, k + 60) })))).height); return h.map(x => x == null ? null : Math.round(x));
 }
+async function zubringer() { // Weg vom ersten Parkplatz zur Strecke, für jede Tour mit Track
+  const [T, S] = await Promise.all(['touren', 'strecken'].map(d => json(`../daten/${d}.json`))), nur = (F.get('zubringer') || '').split(','), zeilen = [];
+  for (const t of T) { const s = S.find(x => x.id === t.track); if (!s || !t.parken || (nur[0] !== 'alle' && !nur.includes(t.id))) continue; const p = polylinie(s.linie), q = t.parken[0].pos, zu = abstand(p[0], p.at(-1)) < 5, ziele = zu ? [naechster({ linie: s.linie }, q)] : [{ m: 0 }, ...(s.rund || t.route === 'runde' ? [{ m: lang(p) }] : [])];
+    for (const z of ziele) { const o = ort({ linie: s.linie }, z.m), r = await ausPunkten([q, o].join('|')), d = [q, ...ausduennen(r.p, 3), o], l = alsPolylinie(d), h = await hoehen(polylinie(l), 60); zeilen.push(JSON.stringify({ id: t.id, m: Math.round(z.m), luft: Math.round(abstand(q, o)), weg: Math.round(lang(d)), l, h })); aus.textContent = zeilen.length + ' …'; } }
+  const text = zeilen.join('\n'); aus.textContent = `ZUBRINGER ${text.length} ${crc(text)}\n${text}`;
+}
 try {
-  if (F.get('relation') || F.get('punkte')) {
+  if (F.get('zubringer')) await zubringer(); else if (F.get('relation') || F.get('punkte')) {
     aus.textContent = 'Wird gebaut …'; let p = [], text = []; if (F.get('relation')) for (const id of F.get('relation').split(',')) { const r = await ausRelation(id.trim()); p.push(...r.p); text.push(r.text); } else { const r = await ausPunkten(F.get('punkte')); p = r.p; text.push(r.text); }
     const d = polylinie(alsPolylinie(ausduennen(p, TOL))), linie = alsPolylinie(d); let h = [], hinweis = ''; try { h = await hoehen(d, SCHRITT); } catch (e) { hinweis = 'Höhen fehlen: ' + e.message; }
     const auf = h.reduce((s, x, i) => i ? s + Math.max(0, x - h[i - 1]) : 0, 0), ende = Math.round(abstand(d[0], d.at(-1)));
