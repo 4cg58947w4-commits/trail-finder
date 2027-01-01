@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://tiles.openfreemap.org https://api.openstreetmap.org">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com https://tiles.openfreemap.org https://api.openstreetmap.org">
 <title>Parkplätze an einer Strecke</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem}input{font:inherit;padding:.5rem;width:14rem}button{font:inherit;padding:.5rem 1rem}pre{white-space:pre-wrap;font-size:13px}label{display:block;margin:.5rem 0}</style>
 <h1>Parkplätze an einer Strecke</h1>
@@ -12,6 +12,7 @@
 <pre id="aus"></pre>
 <script type="module">
 import { weg, abstand } from '../js/strecke.js';
+const FRISCH = 'https://raw.githubusercontent.com/4cg58947w4-commits/trail-finder/main/daten/'; // am Zwischenspeicher der App vorbei
 const F = new URLSearchParams(location.search), aus = document.querySelector('#aus'), Z = 14, UM = +(F.get('um') || 700), ENTLANG = F.has('strecke'), MUSTER = F.get('name') ? new RegExp(F.get('name'), 'i') : null;
 for (const [k, v] of F) { const e = document.querySelector(`[name=${k}]`); if (e) e.type === 'checkbox' ? e.checked = true : e.value = v; }
 const lies = async u => { const a = await fetch(u); if (!a.ok) throw Error(a.status + ' ' + u); return a; };
@@ -42,7 +43,7 @@ async function angaben(ids) { // Merkmale aus OpenStreetMap, gebündelt
 try {
   if (F.get('tour') || F.get('punkt')) {
     aus.textContent = 'Wird gesucht …'; vorlage = (await (await lies('https://tiles.openfreemap.org/planet')).json()).tiles[0];
-    const [T, S] = await Promise.all(['touren', 'strecken'].map(async d => (await lies(`../daten/${d}.json`)).json())), ziele = [];
+    const [T, S] = await Promise.all(['touren', 'strecken'].map(async d => (await lies(FRISCH + d + '.json?' + Date.now())).json())), ziele = [];
     for (const x of (F.get('punkt') || '').split('|').filter(Boolean)) ziele.push({ id: 'Punkt', start: x.split(',').map(Number), p: [] });
     const w = (F.get('tour') || '').toUpperCase().split(','); for (const t of T) if (w.includes('ALLE') || w.includes(t.id)) { const s = S.find(s => s.id === t.track); ziele.push({ id: t.id, name: t.name, start: t.start, p: s ? weg(s).p : [] }); }
     if (MUSTER) { aus.textContent = ''; for (const z of ziele) { const l = [...(await suche([z.start], UM))].sort((a, b) => a.name < b.name ? -1 : 1); aus.textContent += `## ${z.start}\n` + l.map(o => `${o.name} (${o.art}) ${o.pos.map(n => n.toFixed(5))} ${Math.round(o.ab)}m`).join('\n') + '\n'; } }

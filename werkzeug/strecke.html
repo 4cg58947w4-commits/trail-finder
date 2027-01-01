@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.openstreetmap.org https://valhalla1.openstreetmap.de">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com https://api.openstreetmap.org https://valhalla1.openstreetmap.de">
 <title>Strecke bauen</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem}input{font:inherit;padding:.5rem;width:100%;box-sizing:border-box}button{font:inherit;padding:.5rem 1rem}pre{white-space:pre-wrap;word-break:break-all;font-size:13px}label{display:block;margin:.5rem 0}</style>
 <h1>Strecke bauen</h1>
@@ -12,6 +12,7 @@
 <pre id="aus"></pre>
 <script type="module">
 import { abstand, alsPolylinie, polylinie, ausduennen, naechster, ort } from '../js/strecke.js';
+const FRISCH = 'https://raw.githubusercontent.com/4cg58947w4-commits/trail-finder/main/daten/'; // am Zwischenspeicher der App vorbei
 const F = new URLSearchParams(location.search), aus = document.querySelector('#aus'), TOL = +(F.get('tol') || 4), SCHRITT = +(F.get('schritt') || 130);
 for (const [k, v] of F) { const e = document.querySelector(`[name=${k}]`); if (e) e.value = v; }
 const json = async u => { const a = await fetch(u); if (!a.ok) throw Error(a.status + ' ' + u.slice(0, 120) + ' ' + (await a.text()).slice(0, 200)); return a.json(); };
@@ -36,7 +37,7 @@ async function hoehen(p, schritt) {
   for (let k = 0; k < o.length; k += 60) h.push(...(await json('https://valhalla1.openstreetmap.de/height?json=' + encodeURIComponent(JSON.stringify({ shape: o.slice(k, k + 60) })))).height); return h.map(x => x == null ? null : Math.round(x));
 }
 async function zubringer() { // Weg vom ersten Parkplatz zur Strecke, für jede Tour mit Track
-  const [T, S] = await Promise.all(['touren', 'strecken'].map(d => json(`../daten/${d}.json`))), nur = (F.get('zubringer') || '').split(','), zeilen = [];
+  const [T, S] = await Promise.all(['touren', 'strecken'].map(d => json(FRISCH + d + '.json?' + Date.now()))), nur = (F.get('zubringer') || '').split(','), zeilen = [];
   for (const t of T) { const s = S.find(x => x.id === t.track); if (!s || !t.parken || (nur[0] !== 'alle' && !nur.includes(t.id))) continue; const p = polylinie(s.linie), q = t.parken[0].pos, zu = abstand(p[0], p.at(-1)) < 5, ziele = zu ? [naechster({ linie: s.linie }, q)] : [{ m: 0 }, ...(s.rund || t.route === 'runde' ? [{ m: lang(p) }] : [])];
     for (const z of ziele) { const o = ort({ linie: s.linie }, z.m), r = await ausPunkten([q, o].join('|')), d = [q, ...ausduennen(r.p, 3), o], l = alsPolylinie(d), h = await hoehen(polylinie(l), 60); zeilen.push(JSON.stringify({ id: t.id, m: Math.round(z.m), luft: Math.round(abstand(q, o)), weg: Math.round(lang(d)), l, h })); aus.textContent = zeilen.length + ' …'; } }
   const text = zeilen.join('\n'); aus.textContent = `ZUBRINGER ${text.length} ${crc(text)}\n${text}`;
