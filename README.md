@@ -15,7 +15,7 @@ Wird beim Öffnen geladen, höchstens einmal je Stunde. Wer die App nicht öffne
 
 - **Open-Meteo**: stündliche Vorhersage für den höchsten bekannten Punkt jeder Tour, ein Abruf für alle
 - **Deutscher Wetterdienst** über Bright Sky: zweite Quelle für die Kandidaten des gewählten Tages, Ersatz beim Ausfall, amtliche Warnungen
-- `js/wetter.js` rechnet beides auf das Zeitfenster der Tour und urteilt „Passt“, „Mit Vorsicht“ oder „Eher nicht“. Der Start rückt im hellen Teil des Tages dorthin, wo das Wetter am besten ist. Grenzwerte sind in der App einstellbar
+- `js/wetter.js` rechnet beides auf das Zeitfenster der Tour und urteilt „Passt“, „Mit Vorsicht“ oder „Eher nicht“. Der Start rückt im hellen Teil des Tages dorthin, wo das Wetter am besten ist. Reicht es nicht bis eine Stunde vor Sonnenuntergang zurück ans Auto, gilt „Mit Vorsicht“. Grenzwerte sind in der App einstellbar
 
 ## Aufbau
 
@@ -38,7 +38,7 @@ Wird beim Öffnen geladen, höchstens einmal je Stunde. Wer die App nicht öffne
 1. Ändern, zum Beispiel eine Tour in `daten/touren.json` (Felder wie bei den vorhandenen, `status` beginnt mit `offen`, `pruefen`, `umleitung` oder `gesperrt`)
 2. Neue oder geänderte Strecke: `npm run gpx`. Neue Fotos: `npm run lizenzen`
 3. `npm run fassung` zählt die Nummer hoch und schreibt die Dateiliste in `sw.js`. Ohne diesen Schritt bekommen Geräte die Änderung nicht
-4. `npm test`
+4. `npm test` prüft Rechnung und Bedienung in Chromium. `npm run test:safari` prüft dasselbe im Motor von Safari (WebKit), nur in einer Wegwerf-Umgebung mit Ubuntu und root
 5. Auf `main` und `gh-pages` schieben. `gh-pages` wird ausgeliefert, beide Zweige sind immer gleich
 
 Geräte laden eine neue Fassung im Hintergrund und bieten dann „Neu starten“ an.

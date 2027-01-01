@@ -9,6 +9,7 @@
     "lizenzen": "node werkzeug/lizenzen.mjs",
     "fassung": "node werkzeug/fassung.mjs",
     "symbole": "python3 werkzeug/symbole.py",
-    "test": "TZ=Europe/Berlin node --test \"test/*.test.js\" && python3 test/oberflaeche.py"
+    "test": "TZ=Europe/Berlin node --test \"test/*.test.js\" && python3 test/oberflaeche.py",
+    "test:safari": "python3 test/webkit.py"
   }
 }
