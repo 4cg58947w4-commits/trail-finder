@@ -12,8 +12,7 @@
 <pre id="aus"></pre>
 <script type="module">
 import { weg, abstand } from '../js/strecke.js';
-const FRISCH = 'https://raw.githubusercontent.com/4cg58947w4-commits/trail-finder/main/daten/'; // am Zwischenspeicher der App vorbei
-const F = new URLSearchParams(location.search), aus = document.querySelector('#aus'), Z = 14, UM = +(F.get('um') || 700), ENTLANG = F.has('strecke'), MUSTER = F.get('name') ? new RegExp(F.get('name'), 'i') : null;
+const F = new URLSearchParams(location.search), FRISCH = 'https://raw.githubusercontent.com/4cg58947w4-commits/trail-finder/' + (F.get('stand') || 'main') + '/daten/' /* am Zwischenspeicher der App vorbei, stand= nennt einen Commit */, aus = document.querySelector('#aus'), Z = 14, UM = +(F.get('um') || 700), ENTLANG = F.has('strecke'), MUSTER = F.get('name') ? new RegExp(F.get('name'), 'i') : null;
 for (const [k, v] of F) { const e = document.querySelector(`[name=${k}]`); if (e) e.type === 'checkbox' ? e.checked = true : e.value = v; }
 const lies = async u => { const a = await fetch(u); if (!a.ok) throw Error(a.status + ' ' + u); return a; };
 // Vektorkachel lesen: Parkplätze aus der Ebene „poi“, mit Muster alles, was so heißt

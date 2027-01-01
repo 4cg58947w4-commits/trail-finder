@@ -12,8 +12,7 @@
 <pre id="aus"></pre>
 <script type="module">
 import { abstand, alsPolylinie, polylinie, ausduennen, naechster, ort } from '../js/strecke.js';
-const FRISCH = 'https://raw.githubusercontent.com/4cg58947w4-commits/trail-finder/main/daten/'; // am Zwischenspeicher der App vorbei
-const F = new URLSearchParams(location.search), aus = document.querySelector('#aus'), TOL = +(F.get('tol') || 4), SCHRITT = +(F.get('schritt') || 130);
+const F = new URLSearchParams(location.search), FRISCH = 'https://raw.githubusercontent.com/4cg58947w4-commits/trail-finder/' + (F.get('stand') || 'main') + '/daten/' /* am Zwischenspeicher der App vorbei, stand= nennt einen Commit */, aus = document.querySelector('#aus'), TOL = +(F.get('tol') || 4), SCHRITT = +(F.get('schritt') || 130);
 for (const [k, v] of F) { const e = document.querySelector(`[name=${k}]`); if (e) e.value = v; }
 const json = async u => { const a = await fetch(u); if (!a.ok) throw Error(a.status + ' ' + u.slice(0, 120) + ' ' + (await a.text()).slice(0, 200)); return a.json(); };
 const crc = s => { let c = -1; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i); for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xEDB88320 : 0); } return ((c ^ -1) >>> 0).toString(16).padStart(8, '0'); };
