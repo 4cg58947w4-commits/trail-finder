@@ -1,0 +1,13 @@
+# Änderungen
+
+## 1.0.0 (01.01.2027)
+
+Erste Fassung als Web-App für den Home-Bildschirm, mit den 39 Touren der bisherigen Karte.
+
+- Wetter lädt beim Öffnen direkt von Open-Meteo und vom Deutschen Wetterdienst, Stunde für Stunde und auf die Tourzeit gerechnet
+- Abfahrtszeit weicht dem Regen aus, soweit das Tageslicht reicht
+- amtliche DWD-Warnungen im Tourblatt, Filter „Schnee am gewählten Tag“
+- scharfe Karten bis in die höchste Stufe, wahlweise OpenTopoMap, markierte Wanderwege und MTB-Strecken
+- eigener Standort mit Fortschritt auf der Strecke, Karte und Fotos für unterwegs speicherbar
+- GPX als echte Datei über das Teilen-Menü, Tagesplan als Nachricht
+- Sicherung der eigenen Einträge und freiwilliger Abgleich über ein privates Repository

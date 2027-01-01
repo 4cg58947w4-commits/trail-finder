@@ -1,0 +1,14 @@
+{
+  "name": "trail-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Technische und alpine Tagestouren mit Live-Wetter, Karte und GPX, als Web-App für den Home-Bildschirm",
+  "type": "module",
+  "scripts": {
+    "gpx": "node werkzeug/gpx.mjs",
+    "lizenzen": "node werkzeug/lizenzen.mjs",
+    "fassung": "node werkzeug/fassung.mjs",
+    "symbole": "python3 werkzeug/symbole.py",
+    "test": "TZ=Europe/Berlin node --test \"test/*.test.js\" && python3 test/oberflaeche.py"
+  }
+}

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Trail-Finder" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>Brocken über Eckerlochstieg</name><desc>Über Granitblöcke und Wurzeln durchs Eckerloch auf den Brocken (1.141 m).</desc><copyright author="OpenStreetMap-Mitwirkende"><year>2026</year><license>https://www.openstreetmap.org/copyright</license></copyright></metadata>
+<trk><name>W10 Brocken ueber Eckerlochstieg</name><type>hiking</type><trkseg>
+<trkpt lat="51.772640" lon="10.642200"><ele>667.0</ele></trkpt>
+<trkpt lat="51.772950" lon="10.639210"><ele>669.4</ele></trkpt>
+<trkpt lat="51.773310" lon="10.637280"><ele>667.7</ele></trkpt>
+<trkpt lat="51.773260" lon="10.636620"><ele>668.6</ele></trkpt>
+<trkpt lat="51.773760" lon="10.636210"><ele>679.1</ele></trkpt>
+<trkpt lat="51.774040" lon="10.634850"><ele>694.0</ele></trkpt>
+<trkpt lat="51.775280" lon="10.633850"><ele>706.8</ele></trkpt>
+<trkpt lat="51.776020" lon="10.632900"><ele>713.2</ele></trkpt>
+<trkpt lat="51.776290" lon="10.632010"><ele>721.6</ele></trkpt>
+<trkpt lat="51.776230" lon="10.631220"><ele>730.4</ele></trkpt>
+<trkpt lat="51.776480" lon="10.630390"><ele>743.1</ele></trkpt>
+<trkpt lat="51.777360" lon="10.629150"><ele>760.0</ele></trkpt>
+<trkpt lat="51.777490" lon="10.628700"><ele>763.5</ele></trkpt>
+<trkpt lat="51.778270" lon="10.628080"><ele>771.7</ele></trkpt>
+<trkpt lat="51.778720" lon="10.627900"><ele>776.1</ele></trkpt>
+<trkpt lat="51.779480" lon="10.626880"><ele>785.4</ele></trkpt>
+<trkpt lat="51.779650" lon="10.626420"><ele>786.5</ele></trkpt>
+<trkpt lat="51.780260" lon="10.626250"><ele>787.5</ele></trkpt>
+<trkpt lat="51.780950" lon="10.625100"><ele>796.5</ele></trkpt>
+<trkpt lat="51.781690" lon="10.624260"><ele>805.8</ele></trkpt>
+<trkpt lat="51.782300" lon="10.623760"><ele>811.6</ele></trkpt>
+<trkpt lat="51.782640" lon="10.622010"><ele>830.7</ele></trkpt>
+<trkpt lat="51.783340" lon="10.620860"><ele>845.4</ele></trkpt>
+<trkpt lat="51.783960" lon="10.620170"><ele>853.8</ele></trkpt>
+<trkpt lat="51.784360" lon="10.619380"><ele>859.7</ele></trkpt>
+<trkpt lat="51.784560" lon="10.619250"><ele>862.1</ele></trkpt>
+<trkpt lat="51.784930" lon="10.618340"><ele>869.6</ele></trkpt>
+<trkpt lat="51.785670" lon="10.617220"><ele>881.4</ele></trkpt>
+<trkpt lat="51.786290" lon="10.617000"><ele>891.1</ele></trkpt>
+<trkpt lat="51.786850" lon="10.617010"><ele>904.5</ele></trkpt>
+<trkpt lat="51.787150" lon="10.617210"><ele>912.3</ele></trkpt>
+<trkpt lat="51.788110" lon="10.618510"><ele>944.2</ele></trkpt>
+<trkpt lat="51.788690" lon="10.619010"><ele>956.3</ele></trkpt>
+<trkpt lat="51.788950" lon="10.619540"><ele>963.8</ele></trkpt>
+<trkpt lat="51.789320" lon="10.619530"><ele>969.6</ele></trkpt>
+<trkpt lat="51.789950" lon="10.619930"><ele>979.4</ele></trkpt>
+<trkpt lat="51.790710" lon="10.620840"><ele>993.8</ele></trkpt>
+<trkpt lat="51.791800" lon="10.621530"><ele>1009.4</ele></trkpt>
+<trkpt lat="51.793290" lon="10.619540"><ele>1029.1</ele></trkpt>
+<trkpt lat="51.794370" lon="10.617440"><ele>1049.9</ele></trkpt>
+<trkpt lat="51.794610" lon="10.617480"><ele>1053.4</ele></trkpt>
+<trkpt lat="51.794810" lon="10.618370"><ele>1059.5</ele></trkpt>
+<trkpt lat="51.795250" lon="10.619890"><ele>1068.7</ele></trkpt>
+<trkpt lat="51.795690" lon="10.621620"><ele>1078.7</ele></trkpt>
+<trkpt lat="51.795910" lon="10.621900"><ele>1081.9</ele></trkpt>
+<trkpt lat="51.796390" lon="10.622050"><ele>1087.3</ele></trkpt>
+<trkpt lat="51.797340" lon="10.621640"><ele>1098.2</ele></trkpt>
+<trkpt lat="51.798710" lon="10.620840"><ele>1107.3</ele></trkpt>
+<trkpt lat="51.800070" lon="10.618800"><ele>1121.3</ele></trkpt>
+<trkpt lat="51.800110" lon="10.617810"><ele>1126.0</ele></trkpt>
+<trkpt lat="51.799630" lon="10.615710"><ele>1139.1</ele></trkpt>
+<trkpt lat="51.799300" lon="10.615650"><ele>1140.0</ele></trkpt>
+</trkseg></trk>
+</gpx>

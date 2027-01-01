@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Trail-Finder" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>Klingentrail Solingen</name><desc>Gebauter Trail vor der Haustür, gut für den Feierabend.</desc><copyright author="OpenStreetMap-Mitwirkende"><year>2026</year><license>https://www.openstreetmap.org/copyright</license></copyright></metadata>
+<trk><name>M11 Klingentrail Solingen</name><type>mountain_biking</type><trkseg>
+<trkpt lat="51.189910" lon="7.099090"><ele>154.0</ele></trkpt>
+<trkpt lat="51.189440" lon="7.099200"><ele>158.3</ele></trkpt>
+<trkpt lat="51.189860" lon="7.098100"><ele>165.6</ele></trkpt>
+<trkpt lat="51.189420" lon="7.097290"><ele>175.0</ele></trkpt>
+<trkpt lat="51.189140" lon="7.096510"><ele>178.2</ele></trkpt>
+<trkpt lat="51.188870" lon="7.096220"><ele>179.7</ele></trkpt>
+<trkpt lat="51.188610" lon="7.095900"><ele>181.3</ele></trkpt>
+<trkpt lat="51.188090" lon="7.094740"><ele>195.3</ele></trkpt>
+<trkpt lat="51.187750" lon="7.094300"><ele>202.1</ele></trkpt>
+<trkpt lat="51.187670" lon="7.094070"><ele>203.9</ele></trkpt>
+<trkpt lat="51.187220" lon="7.093770"><ele>209.4</ele></trkpt>
+<trkpt lat="51.187380" lon="7.093250"><ele>213.7</ele></trkpt>
+<trkpt lat="51.186960" lon="7.093130"><ele>219.6</ele></trkpt>
+<trkpt lat="51.186840" lon="7.091990"><ele>225.0</ele></trkpt>
+<trkpt lat="51.186600" lon="7.092150"><ele>225.0</ele></trkpt>
+</trkseg></trk>
+</gpx>
