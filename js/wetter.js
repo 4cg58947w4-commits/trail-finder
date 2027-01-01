@@ -58,7 +58,7 @@ function auszug(r, i0, i1, korr) { // Stunden i0 bis i1. Regen, Böen und Sonne 
 export function fenster(r, d, von, bis, korr = 0) { // Wetter zwischen zwei Uhrzeiten (Minuten) an Tag d, dazu die Nacht davor
   const tag = tageAb(r.von, d), a = tag * 24 + Math.floor(von / 60); if (tag < 0 || tag > TAGE) return null;
   const w = auszug(r, a + 1, tag * 24 + Math.ceil(bis / 60), korr); if (!w) return null;
-  w.nacht = auszug(r, (tag - 1) * 24 + 19, a, korr);
+  w.nacht = auszug(r, (tag - 1) * 24 + 19, a, korr); w.vorher = auszug(r, (tag - 1) * 24 + 1, a, korr)?.mm || 0; // Regen seit dem Vortag
   // 7 cm Neuschnee entsprechen 10 mm Wasser. Ohne nennenswerte Menge entscheidet die Temperatur über die Art
   const anteil = w.mm >= .1 ? grenze(w.cm / .7 / w.mm, 0, 1) : (w.hi + w.lo) / 2 <= .5 ? 1 : (w.hi + w.lo) / 2 <= 2 ? .5 : 0;
   w.art = anteil >= .75 ? 'schnee' : anteil >= .25 ? 'schneeregen' : 'regen';
@@ -88,6 +88,8 @@ export function bewerte(t, w, G = GRENZEN) {
   else if (frost && nass) { if (t.regel !== 'normal') sag('eis', fels ? 2 : 1, heikel ? 'Eis auf Fels wahrscheinlich' : 'Schnee oder Eis möglich'); else sag('eis', 0, 'stellenweise glatt'); }
   else if (frost && heikel) sag('eis', 1, 'Frost, Eis auf Fels möglich');
   else if (t.regel === 'trocken' && v && v.mm >= 1) sag('eis', 1, 'Fels nach der Nacht noch nass');
+  if (w.vorher >= 15 && t.merkmale.some(m => m === 'Klamm' || m === 'Wasser')) sag('bach', 1, `${zahl(w.vorher)} mm Regen seit dem Vortag, der Bach kann hoch stehen`);
+  if (t.sport === 'bike' && w.sh >= 5) sag('spur', 1, `${zahl(w.sh)} cm Schnee auf den Trails`);
   return g;
 }
 // Zwei Quellen: Beim Regen mildert die eine die andere, bei Wind, Eis und Gewitter zählt die vorsichtigere
@@ -96,7 +98,7 @@ export function zusammen(a, b) {
   for (const k of new Set([...a, ...b].map(x => x.k))) {
     const x = a.find(z => z.k === k), y = b.find(z => z.k === k), nx = x ? x.n : 0, ny = y ? y.n : 0, s = ny > nx || !x ? y : x;
     if (k === 'regen' && nx !== ny && Math.min(nx, ny) === 0) aus.push({ k, n: 1, txt: s.txt + (s === y ? ', nur laut DWD' : ', nur laut Open-Meteo') });
-    else aus.push(s === y && s !== x ? { ...s, txt: s.txt + ' laut DWD' } : s);
+    else if (x || s.n) aus.push(s === y ? { ...s, txt: s.txt + ' laut DWD' } : s);
   }
   return aus.sort((p, q) => q.n - p.n);
 }

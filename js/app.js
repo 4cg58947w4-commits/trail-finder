@@ -73,12 +73,14 @@ function zurTour(t, anim = true) {
   const st = strecke(t), r = { ...rand(), maxZoom: 15.5, ...bewegen, animate: anim && !ruhig };
   if (st) karte.fitBounds(L.latLngBounds(weg(st).p), r); else karte.fitBounds(L.latLng(t.start).toBounds(5000), r);
 }
+// die geöffnete Tour bleibt auf der Karte, auch wenn der Filter sie ausblendet
+const aufKarte = () => { const t = Z.detail && T.find(x => x.id === Z.wahl); return t && !liste.includes(t) ? [...liste, t] : liste; };
 function zeichneLinien() {
-  linien.clearLayers(); const da = new Set();
-  for (const t of [...liste].sort((a, b) => (a.id === Z.wahl) - (b.id === Z.wahl))) {
+  linien.clearLayers(); const da = new Set(), alle = aufKarte();
+  for (const t of [...alle].sort((a, b) => (a.id === Z.wahl) - (b.id === Z.wahl))) {
     const st = strecke(t); if (!st) continue;
     const wahl = t.id === Z.wahl, schl = EIGENE_GPX[t.id] ? t.id : t.track;
-    if (!wahl && (da.has(schl) || liste.some(x => x.id === Z.wahl && x.track === t.track))) continue;
+    if (!wahl && (da.has(schl) || alle.some(x => x.id === Z.wahl && x.track === t.track))) continue;
     da.add(schl); const p = weg(st).p;
     L.polyline(p, { color: '#fff', weight: wahl ? 9 : 5.5, opacity: wahl ? .95 : .8, interactive: false, smoothFactor: 1.2 }).addTo(linien);
     L.polyline(p, { color: FARBE[t.sport], weight: wahl ? 5.5 : 3, opacity: 1, interactive: false, smoothFactor: 1.2 }).addTo(linien);
@@ -100,8 +102,8 @@ function haufen(l) {
   });
 }
 function zeichneStifte() {
-  stifte.clearLayers(); const z = karte.getZoom(), nah = z < 9 ? 36 : 32, gr = [], wahl = liste.find(t => t.id === Z.wahl);
-  for (const t of [...liste].sort((a, b) => a.id < b.id ? -1 : 1)) {
+  stifte.clearLayers(); const z = karte.getZoom(), nah = z < 9 ? 36 : 32, gr = [], alle = aufKarte(), wahl = alle.find(t => t.id === Z.wahl);
+  for (const t of [...alle].sort((a, b) => a.id < b.id ? -1 : 1)) {
     if (t === wahl || Z.nurKarte) continue; const p = karte.project(t.start, z), g = gr.find(g => Math.hypot(g.x - p.x, g.y - p.y) < nah);
     if (g) { g.l.push(t); g.x += (p.x - g.x) / g.l.length; g.y += (p.y - g.y) / g.l.length; } else gr.push({ x: p.x, y: p.y, l: [t] });
   }
@@ -296,7 +298,7 @@ function zeichneTagteil() {
     h('button', { type: 'button', class: 'leise', async onclick() { const r = await teileText(planText(t, urteil(t, Z.tag))); if (r === 'kopiert') hinweis('Plan kopiert.'); if (r === 'fehler') hinweis('Teilen geht in diesem Browser nicht.'); } }, icon('teilen'), 'Plan teilen')));
   const warn = wetter.warnungenFuer(t, Z.tag, p.start, p.auto).map(x => h('div', { class: 'hinweis ' + (x.n ? 'u' + x.n : 'ux') }, icon('achtung'), h('div', {}, h('b', {}, `DWD-Warnung: ${x.titel}, ${spanne(x.von, x.bis)}`), x.text)));
   const pos = $('.woche', D.woche)?.scrollLeft || 0, st = wetter.stand, std1 = wetter.stunden(t, Z.tag, Math.min(p.start - 120, 8 * 60), Math.max(p.auto + 90, 17 * 60)), hoch = wetter.reihe(t)?.hoehe;
-  const streifen = std1.length ? h('div', { class: 'stunden', role: 'list', 'aria-label': 'Wetter je Stunde' }, std1.map(x => { const auf = x.h * 60 > p.start && (x.h - 1) * 60 < p.auto; return h('div', { role: 'listitem', class: auf && 'auf-tour' }, h('span', {}, x.h + ' Uhr'), icon(x.k), h('b', {}, zahl(x.t) + '°'), h('span', { class: x.p >= wetter.GRENZEN.regen && 'viel' }, x.p == null ? '–' : x.p + ' %'), h('span', {}, x.cm >= .1 ? zahl(x.cm, 1) + ' cm' : x.mm >= .1 ? zahl(x.mm, 1) + ' mm' : '–'), h('span', { class: x.b > wetter.GRENZEN.boe && 'viel' }, icon('wind'), x.b == null ? '–' : String(x.b))); })) : null;
+  const streifen = std1.length ? h('div', { class: 'stunden', role: 'list', 'aria-label': 'Wetter je Stunde' }, std1.map(x => { const auf = x.h * 60 > p.start && (x.h - 1) * 60 < p.auto; return h('div', { role: 'listitem', class: auf && 'auf-tour' }, h('span', {}, x.h + ' Uhr'), icon(x.k), h('b', {}, zahl(x.t) + '°'), h('span', { class: x.p > wetter.GRENZEN.regen && x.k !== 'schnee' && 'viel' }, x.p == null ? '–' : x.p + ' %'), h('span', {}, x.cm >= .1 ? zahl(x.cm, 1) + ' cm' : x.mm >= .1 ? zahl(x.mm, 1) + ' mm' : '–'), h('span', { class: x.b > wetter.GRENZEN.boe && 'viel' }, icon('wind'), x.b == null ? '–' : String(x.b))); })) : null;
   const neuerTag = D.tag !== Z.tag; D.tag = Z.tag;
   D.woche.replaceChildren(h('h3', {}, 'Wetter', h('small', {}, hoch != null ? `zur Tourzeit, auf ${zahl(hoch)} m Höhe` : 'zur Tourzeit')), ...warn,
     h('div', { class: 'woche' }, TAGE.map(d => {
@@ -329,17 +331,20 @@ function profil(t, st) {
 }
 
 /* ---------- GPX und Karte für unterwegs ---------- */
-const GPXART = 'application/gpx+xml';
+const GPXART = 'application/gpx+xml', packt = {}; // packt: laufende Speicherungen mit Fortschritt
 function zeichneGpx() {
   if (!D) return; const { t } = D, st = strecke(t), eig = EIGENE_GPX[t.id], m = D.meldung ??= h('p', { class: 'meldung', role: 'status' });
   const sag = x => m.textContent = x, datei = h('input', { type: 'file', accept: '.gpx,application/gpx+xml', id: 'gpx-datei', 'aria-label': 'Eigene GPX-Datei wählen', async onchange() { const f = datei.files[0]; if (!f) return; sag('Datei wird gelesen …'); try { await gpxSichern(t.id, await gpxLesen(f)); oeffne(t.id); } catch (e) { sag(e.message || 'Die Datei ließ sich nicht lesen.'); } datei.value = ''; } });
   const herkunft = eig ? `Eure Datei „${eig.name}“, ${km(eig.km)}.` : st ? (t.gpxText || `Der Track ist ${km(Math.round(st.km * 10) / 10)} lang.`) + (st.art === 'osm' ? ' Verlauf aus OpenStreetMap, nicht abgelaufen.' : ' Entlang der beschriebenen Wegpunkte nachgebaut, nicht abgelaufen.') : (t.gpxText || 'Für diese Tour liegt noch kein Track in der App. Das GPX gibt es meist auf der Tourenseite unten. Danach hier hinzufügen, dann liegt die Strecke auch auf der Karte.');
   const teilen = async () => { const r = await teileDatei(new Blob([gpxDatei(t, st)], { type: GPXART }), gpxName(t)); sag({ geteilt: '', abgebrochen: '', geladen: 'Die GPX-Datei liegt bei den Downloads.', fehler: 'Teilen hat nicht geklappt. Nehmt den Weg über Safari.' }[r]); };
   const safari = st && !eig && alsApp && apple && h('a', { class: 'leise', href: new URL(gpxAdresse(t), document.baseURI).href.replace(/^https:/, 'x-safari-https:') }, 'Oder über Safari laden');
-  const p = packen[t.id], packKnopf = h('button', { type: 'button', class: 'tat breit', async onclick() {
+  const p = packen[t.id], laeuft = packt[t.id] != null, text = f => `Wird gespeichert, ${Math.round(f * 100)} %`;
+  const packKnopf = h('button', { type: 'button', class: 'tat breit', disabled: laeuft, async onclick() {
     if (packen[t.id]) { await entpacke(t.id); hinweis('Karte und Fotos sind vom Gerät gelöscht.'); zeichneGpx(); return; }
-    packKnopf.disabled = true; try { const x = await packe(t, st, fotos(t), f => packText.textContent = `Wird gespeichert, ${Math.round(f * 100)} %`); hinweis(`Gespeichert, ${megabyte(x.bytes)}. Karte und Fotos gehen jetzt auch ohne Netz.`); } catch (e) { hinweis(e.message, { dauer: 8000 }); } zeichneGpx();
-  } }), packText = h('span', {}, p ? `Für unterwegs gespeichert (${megabyte(p.bytes)}), entfernen` : 'Karte für unterwegs speichern'); packKnopf.append(icon(p ? 'ok' : 'einpacken'), packText);
+    packt[t.id] = 0; zeichneGpx();
+    try { const x = await packe(t, st, fotos(t), f => { packt[t.id] = f; if (D?.t === t) D.packText.textContent = text(f); }); hinweis(`Gespeichert, ${megabyte(x.bytes)}. Karte und Fotos gehen jetzt auch ohne Netz.`); } catch (e) { hinweis(e.message, { dauer: 8000 }); }
+    delete packt[t.id]; zeichneGpx();
+  } }, icon(p ? 'ok' : 'einpacken'), D.packText = h('span', {}, laeuft ? text(packt[t.id]) : p ? `Für unterwegs gespeichert (${megabyte(p.bytes)}), entfernen` : 'Karte für unterwegs speichern'));
   D.gpx.replaceChildren(h('p', { css: 'margin-bottom:10px' }, herkunft), h('div', { class: 'taten' },
     st && h('button', { type: 'button', class: 'tat haupt breit', onclick: teilen }, icon('teilen'), 'GPX teilen'),
     packKnopf, h('label', { class: 'tat breit' }, icon('hoch-laden'), eig ? 'Andere GPX-Datei' : 'Eigene GPX hinzufügen', datei), eig && h('button', { type: 'button', class: 'tat breit', onclick() { gpxWeg(t.id); } }, icon('weg-damit'), 'Eigene GPX entfernen')),

@@ -38,6 +38,10 @@ test('Regeln: Nässe und Frost in der Nacht heißt Eis auf dem Klettersteig', ()
   const eis = fen((d, h) => d === 0 && h > 19 ? { t: -1, mm: .4, p: 70 } : d === 1 && h < 8 ? { t: -3 } : { t: 2 }); assert.equal(stufe(w.bewerte(tour({ regel: 'eis' }), eis)), 2); assert.equal(stufe(w.bewerte(tour({ regel: 'grat' }), eis)), 1); assert.equal(stufe(w.bewerte(tour(), eis)), 0);
   const liegt = fen(() => ({ t: 1, sh: 6 })); assert.equal(stufe(w.bewerte(tour({ regel: 'trocken' }), liegt)), 2); assert.equal(stufe(w.bewerte(tour(), liegt)), 0);
 });
+test('Regeln: Bach nach viel Regen, Schnee auf Biketrails', () => {
+  const viel = fen((d, h) => d === 0 ? { t: 8, mm: .8, p: 90 } : { t: 8 }); assert.equal(stufe(w.bewerte(tour({ merkmale: ['Klamm'] }), viel)), 1); assert.equal(stufe(w.bewerte(tour(), viel)), 0);
+  const schnee = fen(() => ({ t: -2, sh: 9 })); assert.equal(stufe(w.bewerte(tour({ sport: 'bike' }), schnee)), 1); assert.equal(stufe(w.bewerte(tour({ sport: 'trail' }), schnee)), 0);
+});
 test('Zwei Quellen: Widerspruch beim Regen wird „mit Vorsicht“, beim Wind zählt der stärkere', () => {
   const regen = [{ k: 'regen', n: 2, txt: 'Regenrisiko 60 %' }]; assert.deepEqual(w.zusammen([], regen), [{ k: 'regen', n: 1, txt: 'Regenrisiko 60 %, nur laut DWD' }]); assert.equal(w.zusammen(regen, []).at(0).txt, 'Regenrisiko 60 %, nur laut Open-Meteo'); assert.equal(stufe(w.zusammen(regen, regen)), 2);
   assert.equal(stufe(w.zusammen([{ k: 'boe', n: 2, txt: 'x' }], [])), 2); assert.equal(w.zusammen([], [{ k: 'boe', n: 2, txt: 'Böen 60 km/h' }])[0].txt, 'Böen 60 km/h laut DWD');
