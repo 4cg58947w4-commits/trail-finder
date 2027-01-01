@@ -7,7 +7,7 @@
 <title>Parkplätze an einer Strecke</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem}input{font:inherit;padding:.5rem;width:14rem}button{font:inherit;padding:.5rem 1rem}pre{white-space:pre-wrap;font-size:13px}label{display:block;margin:.5rem 0}</style>
 <h1>Parkplätze an einer Strecke</h1>
-<p>Zeigt Parkplätze aus OpenStreetMap rund um den Start und entlang der Strecke. Gehört zur Recherche jeder neuen Tour, danach mit der Tourenseite abgleichen.</p>
+<p>Zeigt öffentliche Parkplätze aus OpenStreetMap rund um den Start und entlang der Strecke: Lage, Abstand zum Start und zur Strecke, Merkmale. Gehört zur Recherche jeder neuen Tour, danach mit der Tourenseite abgleichen.</p>
 <form><label>Tour, zum Beispiel W1 oder W1,T2 oder alle: <input name="tour"></label><label>oder Punkt, zum Beispiel 50.515,6.987: <input name="punkt"></label><label>Umkreis in Metern: <input name="um" value="700"></label><label><input type="checkbox" name="strecke" value="1" style="width:auto"> auch entlang der ganzen Strecke</label><button>Suchen</button></form>
 <pre id="aus"></pre>
 <script type="module">
@@ -47,7 +47,7 @@ try {
     const w = (F.get('tour') || '').toUpperCase().split(','); for (const t of T) if (w.includes('ALLE') || w.includes(t.id)) { const s = S.find(s => s.id === t.track); ziele.push({ id: t.id, name: t.name, start: t.start, p: s ? weg(s).p : [] }); }
     for (const z of ziele) { const l = new Map((await suche([z.start], UM)).map(o => [o.id, o])); if (ENTLANG && z.p.length) for (const o of await suche(z.p.filter((_, i) => i % 4 === 0), 150)) if (!l.has(o.id)) l.set(o.id, o); z.l = [...l.values()]; }
     let m = {}, hinweis = ''; try { m = await angaben([...new Set(ziele.flatMap(z => z.l.map(o => o.id)))]); } catch (e) { hinweis = 'Merkmale nicht geladen: ' + e.message + '\n'; }
-    aus.textContent = hinweis + ziele.map(z => `## ${z.id} ${z.name || ''} (${z.start})\n` + z.l.filter(o => !/^(private|no)$/.test(m[o.id]?.access || '')).map(o => ({ ...o, st: Math.round(abstand(z.start, o.pos)), we: z.p.length ? Math.round(Math.min(...z.p.map(p => abstand(p, o.pos)))) : null })).sort((a, b) => a.st - b.st).slice(0, +(F.get('zahl') || 9)).map(o => `${o.pos.map(n => n.toFixed(5))} ${o.st}m${o.we == null ? '' : '/' + o.we + 'm'} ${ART[o.id % 10]?.[0]}${Math.floor(o.id / 10)} ${TAGS.filter(k => m[o.id]?.[k] && !(k === 'parking' && m[o.id][k] === 'surface')).map(k => k + '=' + m[o.id][k]).join('; ') || o.name}`).join('\n')).join('\n');
+    aus.textContent = hinweis + ziele.map(z => `## ${z.id} ${z.name || ''} (${z.start})\n` + z.l.filter(o => !/^(private|no|customers|permit)$/.test(m[o.id]?.access || '') && +(m[o.id]?.capacity ?? 9) > 4).map(o => ({ ...o, st: Math.round(abstand(z.start, o.pos)), we: z.p.length ? Math.round(Math.min(...z.p.map(p => abstand(p, o.pos)))) : null })).sort((a, b) => a.st - b.st).slice(0, +(F.get('zahl') || 9)).map(o => `${o.pos.map(n => n.toFixed(5))} ${o.st}m${o.we == null ? '' : '/' + o.we + 'm'} ${ART[o.id % 10]?.[0]}${Math.floor(o.id / 10)} ${TAGS.filter(k => m[o.id]?.[k] && !(k === 'parking' && m[o.id][k] === 'surface')).map(k => k + '=' + m[o.id][k]).join('; ') || o.name}`).join('\n')).join('\n');
   }
 } catch (e) { aus.textContent = 'Fehler: ' + e.message; }
 </script>
