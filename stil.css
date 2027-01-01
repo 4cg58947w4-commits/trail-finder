@@ -131,7 +131,9 @@ a{color:inherit}img{display:block;max-width:100%}[hidden]{display:none!important
   #app.nur-karte .quellen{visibility:visible;bottom:calc(var(--kopf,82px) + var(--su) + 4px)}
 }
 
-/* ---------- Marker ---------- */
+/* ---------- Kacheln und Marker ---------- */
+/* Kacheln überlappen sich minimal, sonst blitzen bei Zwischenstufen helle Fugen durch */
+.leaflet-container img.leaflet-tile{mix-blend-mode:normal;width:256.7px!important;height:256.7px!important}
 .leaflet-container a{color:inherit}
 .stift{display:block;position:relative}
 .stift .kreis{width:34px;height:34px;border-radius:50%;background:var(--f);color:#fff;border:2.5px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.5);display:grid;place-items:center}

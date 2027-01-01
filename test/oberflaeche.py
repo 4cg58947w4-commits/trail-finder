@@ -47,7 +47,7 @@ def bedienung(b, url):
 def wetterlagen(b, url):
     s = handy(b, url, widerspruch=(1,)); tour(s, 'w6'); pruefe('Widerspruch wird gezeigt', 'uneinig' in txt(s, '#detail') and 'mit Vorsicht' in txt(s, '.plan'), txt(s, '.plan')[:90]); s.context.close()
     s = handy(b, url, ohne_sonne=True); pruefe('Abruf ohne Sonnenstunden als Ausweg', s.zahl['open-meteo'] == 2 and s.locator('.tour .u0').count() > 0, s.zahl); s.context.close()
-    s = handy(b, url, aus=('open-meteo',)); pruefe('DWD springt ein', 'nur vom DWD' in txt(s, '#wetter-stand') and s.locator('.tour .u0').count() > 3, txt(s, '#wetter-stand')); s.context.close()
+    s = handy(b, url, aus=('open-meteo',)); pruefe('DWD springt ein', 'nur vom DWD' in txt(s, '#wetter-stand') and s.locator('.tour .u0').count() > 3, txt(s, '#wetter-stand')); s.clock.run_for(1500); s.wait_for_timeout(900); pruefe('DWD-Ersatz für alle Tage', 'offen' not in txt(s, '#tage'), txt(s, '#tage')); s.click('#mehr-knopf'); pruefe('Grund steht im Blatt „Mehr“', 'zuletzt nicht erreichbar' in txt(s, '#m-wetter')); s.context.close()
     s = handy(b, url, aus=('open-meteo', 'brightsky', 'karte')); pruefe('ohne Wetterdienste bleibt die App bedienbar', s.locator('.tour').count() == 39 and 'antwortet nicht' in txt(s, '#wetter-stand') and not s.fehler, s.fehler); s.context.close()
     s = handy(b, url, uhr='2027-01-02T15:30:00+01:00'); pruefe('Samstagnachmittag: Sonntag ist vorgewählt', 'So' in txt(s, '#tage button[aria-pressed=true]')); tag(s, 0); tour(s, 'w1'); pruefe('heute zu spät zum Losfahren', 'eute zu spät' in txt(s, '.plan')); s.context.close()
 

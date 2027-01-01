@@ -28,7 +28,7 @@ let liste = [], TAGE = [];
 const merkeZustand = () => merken.schreib('zustand', Object.fromEntries(['sport', 'sort', 'liste', ...Object.keys(LEER).filter(k => k !== 'suche')].map(k => [k, Z[k]])));
 
 const URTEIL = [['Passt', 'ok'], ['Mit Vorsicht', 'achtung'], ['Eher nicht', 'x']];
-const urteilMarke = (u, kurz) => h('span', { class: 'urteil ' + (u.n == null ? 'ux' : 'u' + u.n) }, u.n == null ? 'Keine Prognose' : [icon(URTEIL[u.n][1]), !kurz && URTEIL[u.n][0]]);
+const urteilMarke = (u, kurz) => h('span', { class: 'urteil ' + (u.n == null ? 'ux' : 'u' + u.n) }, u.n == null ? (kurz ? '–' : 'Keine Prognose') : [icon(URTEIL[u.n][1]), !kurz && URTEIL[u.n][0]]);
 const mitSchnee = u => !!u.w && (u.w.sh >= 1 || u.w.art === 'schnee' && u.w.cm >= .3);
 
 /* ---------- Filter und Reihenfolge ---------- */
@@ -152,7 +152,7 @@ function baueKarte(t) {
 }
 function frischeKarte(t) {
   const u = urteil(t, Z.tag), e = EIGEN[t.id], w = u.w; $('.fuss', t.el).replaceChildren(gipfel(t.stufe), urteilMarke(u));
-  $('.himmel', t.el).replaceChildren(...w ? [icon(w.k), h('span', {}, `${zahl(w.lo)} bis ${zahl(w.hi)}°`), h('span', {}, icon(w.art === 'schnee' ? 'flocke' : 'tropfen'), w.p + ' %'), w.sh >= 1 ? h('span', {}, icon('flocke'), `${zahl(w.sh)} cm`) : h('span', {}, icon('wind'), String(w.b))] : []);
+  $('.himmel', t.el).replaceChildren(...w ? [icon(w.k), h('span', {}, wetter.grad(w)), h('span', {}, icon(w.art === 'schnee' ? 'flocke' : 'tropfen'), w.p + ' %'), w.sh >= 1 ? h('span', {}, icon('flocke'), `${zahl(w.sh)} cm`) : h('span', {}, icon('wind'), String(w.b))] : []);
   $('.liebling', t.el)?.remove(); if (e?.fav) t.el.append(h('span', { class: 'liebling' }, icon('herz'))); t.el.classList.toggle('wahl', t.id === Z.wahl);
 }
 
@@ -283,7 +283,7 @@ function spanne(a, b) { // „Sa 9 bis 20 Uhr“
 }
 function planText(t, u) {
   const p = u.plan, w = u.w; return [`${tagLang(Z.tag)}: ${t.name} (${t.gebiet})`, `Los um ${uhr(p.los)}, Start ${uhr(p.start)}, am Auto ${uhr(p.auto)}, zu Hause ${uhr(p.daheim)}`,
-    [t.km != null && km(t.km), t.hm != null && zahl(t.hm) + ' Hm', `${t.sport === 'bike' ? 'Technik' : 'alpin'} ${t.stufe} von 5`].filter(Boolean).join(', '), w && `Wetter auf Tour: ${zahl(w.lo)} bis ${zahl(w.hi)}°, ${wetter.risiko(w)}, Böen bis ${w.b} km/h${w.sh >= 1 ? `, ${zahl(w.sh)} cm Schnee` : ''}`, `Start: ${t.startort}, https://maps.apple.com/?daddr=${t.start}`].filter(Boolean).join('\n');
+    [t.km != null && km(t.km), t.hm != null && zahl(t.hm) + ' Hm', `${t.sport === 'bike' ? 'Technik' : 'alpin'} ${t.stufe} von 5`].filter(Boolean).join(', '), w && `Wetter auf Tour: ${wetter.grad(w)}, ${wetter.risiko(w)}, Böen bis ${w.b} km/h${w.sh >= 1 ? `, ${zahl(w.sh)} cm Schnee` : ''}`, `Start: ${t.startort}, https://maps.apple.com/?daddr=${t.start}`].filter(Boolean).join('\n');
 }
 function zeichneTagteil() {
   if (!D) return; const { t } = D, u = urteil(t, Z.tag), w = u.w, p = u.plan, kl = u.n == null ? 'ux' : 'u' + u.n, schritt = (ic, z, txt) => h('li', {}, h('em', {}, icon(ic)), h('b', {}, z), txt);
@@ -292,7 +292,7 @@ function zeichneTagteil() {
   D.plan.replaceChildren(h('div', { class: 'plan ' + kl },
     h('h3', {}, u.n != null && icon(URTEIL[u.n][1]), tagLang(Z.tag) + (u.n == null ? '' : ': ' + ['passt', 'mit Vorsicht', 'eher nicht'][u.n])),
     u.g.length ? h('p', {}, h('b', {}, gross1(u.g.map(x => x.txt).join(', ')) + '.')) : null,
-    w && h('ul', { class: 'tafel' }, tafel(w.hi <= 0 ? 'kalt' : 'wetterfahne', `${zahl(w.lo)} bis ${zahl(w.hi)}°`, 'auf Tour'), tafel(w.art === 'schnee' ? 'flocke' : 'tropfen', w.p + ' %', w.mm >= .3 ? zahl(w.art === 'schnee' ? w.cm : w.mm, w.mm < 2 ? 1 : 0) + (w.art === 'schnee' ? ' cm' : ' mm') : { regen: 'Regen', schnee: 'Schnee', schneeregen: 'Schneeregen' }[w.art]), tafel('wind', String(w.b), 'km/h Böen'), w.sonneDa && tafel('sonne', zahl(sonneH, sonneH % 1 ? 1 : 0) + ' h', 'Sonne'), w.sh >= 1 && tafel('flocke', zahl(w.sh) + ' cm', 'Schnee liegt')),
+    w && h('ul', { class: 'tafel' }, tafel(w.hi <= 0 ? 'kalt' : 'wetterfahne', wetter.grad(w), 'auf Tour'), tafel(w.art === 'schnee' ? 'flocke' : 'tropfen', w.p + ' %', w.mm >= .3 ? zahl(w.art === 'schnee' ? w.cm : w.mm, w.mm < 2 ? 1 : 0) + (w.art === 'schnee' ? ' cm' : ' mm') : { regen: 'Regen', schnee: 'Schnee', schneeregen: 'Schneeregen' }[w.art]), tafel('wind', String(w.b), 'km/h Böen'), w.sonneDa && tafel('sonne', zahl(sonneH, sonneH % 1 ? 1 : 0) + ' h', 'Sonne'), w.sh >= 1 && tafel('flocke', zahl(w.sh) + ' cm', 'Schnee liegt')),
     h('ul', { class: 'fahrplan' }, schritt('auto', uhr(p.los), 'losfahren'), schritt(t.sport, uhr(p.start), 'Start'), schritt('auto', uhr(p.auto), 'am Auto'), schritt('haus', uhr(p.daheim), 'zu Hause')),
     h('p', { class: 'klein', css: 'color:var(--tinte)' }, p.zuLang ? `Für das Tageslicht zu lang: Die Sonne geht um ${uhr(p.auf)} auf und um ${uhr(p.unter)} unter. Kürzen oder mit Übernachtung planen.` : p.zuSpaet ? `Dafür hättet ihr bis ${uhr(p.spaetestens)} losfahren müssen. Sonnenuntergang ist um ${uhr(p.unter)}.` : `${p.verschoben ? 'Der Start liegt später, weil das Wetter dann besser ist. ' : ''}Spätestens um ${uhr(p.spaetestens)} losfahren, dann seid ihr eine Stunde vor Sonnenuntergang (${uhr(p.unter)}) am Auto.`),
     h('button', { type: 'button', class: 'leise', async onclick() { const r = await teileText(planText(t, urteil(t, Z.tag))); if (r === 'kopiert') hinweis('Plan kopiert.'); if (r === 'fehler') hinweis('Teilen geht in diesem Browser nicht.'); } }, icon('teilen'), 'Plan teilen')));

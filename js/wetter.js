@@ -8,7 +8,7 @@ const OPENMETEO = 'https://api.open-meteo.com/v1/forecast', BRIGHTSKY = 'https:/
 export const TAGE = 8, FRISCH = 60 * 60e3, ALT = 12 * 60 * 60e3;
 const N = (TAGE + 1) * 24;                                     // gestern bis heute in einer Woche, stündlich
 export const GRENZEN = { regen: 40, boe: 50 };                 // Regenrisiko in %, Böen in km/h
-export const stand = { om: 0, dwd: 0, laedt: false, fehler: '' };
+export const stand = { om: 0, dwd: 0, laedt: false, fehler: '', grund: '' }; // grund: letzte Fehlermeldung, steht im Blatt „Mehr“
 
 let ORTE = {}, om = {}, dwd = {}, dwdZeit = {}, warnungen = {}, ablage = null;
 const hoerer = new Set();
@@ -69,6 +69,7 @@ export function fenster(r, d, von, bis, korr = 0) { // Wetter zwischen zwei Uhrz
 
 /* ---------- Regeln: n 0 passt, 1 mit Vorsicht, 2 eher nicht ---------- */
 const RISIKO = { regen: 'Regenrisiko', schnee: 'Schneerisiko', schneeregen: 'Schneeregen' };
+export const grad = w => zahl(w.lo) === zahl(w.hi) ? `${zahl(w.hi)}°` : `${zahl(w.lo)} bis ${zahl(w.hi)}°`;
 export const risiko = w => `${RISIKO[w.art]} ${w.p} %`;
 const LUFTIG = ['Grat', 'Gipfel', 'Klettersteig', 'Kletterstellen'];
 export function bewerte(t, w, G = GRENZEN) {
@@ -83,10 +84,10 @@ export function bewerte(t, w, G = GRENZEN) {
   if (w.gewitter) sag('gewitter', luftig ? 2 : 1, 'Gewitter möglich');
   const warnB = t.regel === 'gipfel' ? G.boe - 15 : G.boe - 5;
   if (w.b > G.boe) sag('boe', luftig ? 2 : 1, `Böen ${w.b} km/h`); else if (w.b >= warnB && luftig) sag('boe', 1, `Böen ${w.b} km/h`);
-  const v = w.nacht, frost = Math.min(w.lo, v ? v.lo : 99) <= 0, nass = (v && (v.mm >= .3 || v.p >= 60)) || w.mm >= .5;
+  const v = w.nacht, tief = Math.min(w.lo, v ? v.lo : 99), frost = tief <= 0, nass = (v && (v.mm >= .3 || v.p >= 60)) || w.mm >= .5;
   if (w.sh >= 1) { if (fels || t.regel !== 'normal') sag('eis', fels ? 2 : 1, fels ? 'Schnee auf den Felsen' : 'Schnee am Grat'); }
   else if (frost && nass) { if (t.regel !== 'normal') sag('eis', fels ? 2 : 1, heikel ? 'Eis auf Fels wahrscheinlich' : 'Schnee oder Eis möglich'); else sag('eis', 0, 'stellenweise glatt'); }
-  else if (frost && heikel) sag('eis', 1, 'Frost, Eis auf Fels möglich');
+  else if (tief <= 1.5 && heikel) sag('eis', 1, (frost ? 'Frost' : 'nahe null Grad') + ', Eis auf Fels möglich');
   else if (t.regel === 'trocken' && v && v.mm >= 1) sag('eis', 1, 'Fels nach der Nacht noch nass');
   if (w.vorher >= 15 && t.merkmale.some(m => m === 'Klamm' || m === 'Wasser')) sag('bach', 1, `${zahl(w.vorher)} mm Regen seit dem Vortag, der Bach kann hoch stehen`);
   if (t.sport === 'bike' && w.sh >= 5) sag('spur', 1, `${zahl(w.sh)} cm Schnee auf den Trails`);
@@ -207,8 +208,8 @@ export function lade(touren, tag, zwang = false) { // true, wenn neue Daten kame
   stand.laedt = true; neu();
   lauf = (async () => {
     let gut = false;
-    try { await holeOpenMeteo(touren); stand.fehler = ''; gut = true; }
-    catch (e) { stand.fehler = navigator.onLine === false || e instanceof TypeError || e.name === 'AbortError' ? 'netz' : 'dienst'; console.warn('Open-Meteo', e.message); }
+    try { await holeOpenMeteo(touren); stand.fehler = stand.grund = ''; gut = true; }
+    catch (e) { stand.fehler = navigator.onLine === false || e instanceof TypeError || e.name === 'AbortError' ? 'netz' : 'dienst'; stand.grund = e.message || e.name; console.warn('Open-Meteo', e.message); }
     stand.laedt = false; lauf = null; neu(); sichern(); await pruefe(touren, tag, zwang); return gut;
   })();
   return lauf;
@@ -219,13 +220,19 @@ let pruefLauf = 0;
 export async function pruefe(touren, d, zwang = false) {
   if (!d || navigator.onLine === false) return; const nr = ++pruefLauf, ohneOm = Date.now() - stand.om > ALT;
   const holen = [...new Set(touren.filter(t => ohneOm || (urteil(t, d).n ?? 0) < 2).map(t => t.dwd))].filter(k => ORTE[k] && (zwang || !frischDwd(k, d)));
-  if (!holen.length) return; let gut = 0;
+  if (!holen.length) { if (ohneOm) alleTage(touren, nr); return; } let gut = 0;
   await nebeneinander(holen, 6, async k => { if (nr !== pruefLauf) return; try { await holeStation(k, `${plusTage(d, -1)}T18:00`, `${d}T22:00`, d); gut++; } catch (e) { console.warn('DWD', k, e.message); } });
-  if (gut) { stand.dwd = Date.now(); if (ohneOm) stand.fehler = ''; neu(); sichern(); }
+  if (gut) { stand.dwd = Date.now(); if (ohneOm) stand.fehler = ''; neu(); sichern(); } if (ohneOm && nr === pruefLauf) await alleTage(touren, nr);
+}
+const ganz = () => { const h = iso(new Date()); return [`${plusTage(h, -1)}T12:00`, `${plusTage(h, TAGE - 1)}T22:00`, 'alle']; };
+async function alleTage(touren, nr) { // Open-Meteo ist ausgefallen: dann die ganze Woche vom DWD, nach dem gewählten Tag
+  const holen = [...new Set(touren.map(t => t.dwd))].filter(k => ORTE[k] && Date.now() - (dwdZeit[k]?.alle || 0) > FRISCH); if (!holen.length) return; let gut = 0;
+  await nebeneinander(holen, 4, async k => { if (nr !== pruefLauf) return; try { await holeStation(k, ...ganz()); gut++; } catch (e) { console.warn('DWD', k, e.message); } });
+  if (gut) { stand.dwd = Date.now(); neu(); sichern(); }
 }
 export async function ganzeWoche(t) { // beim Öffnen einer Tour: DWD für alle Tage
   if (navigator.onLine === false || Date.now() - (dwdZeit[t.dwd]?.alle || 0) < FRISCH) return;
-  const h = iso(new Date()); try { await holeStation(t.dwd, `${plusTage(h, -1)}T12:00`, `${plusTage(h, TAGE - 1)}T22:00`, 'alle'); stand.dwd = Date.now(); neu(); sichern(); } catch (e) { console.warn('DWD', e.message); }
+  try { await holeStation(t.dwd, ...ganz()); stand.dwd = Date.now(); neu(); sichern(); } catch (e) { console.warn('DWD', e.message); }
 }
 async function holeStation(k, von, bis, marke) {
   const [lat, lon] = ORTE[k], a = await holJson(`${BRIGHTSKY}weather?lat=${lat}&lon=${lon}&date=${von}&last_date=${bis}&tz=Europe%2FBerlin`), gestern = plusTage(iso(new Date()), -1);

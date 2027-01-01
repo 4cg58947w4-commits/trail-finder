@@ -36,6 +36,7 @@ test('Regeln: Regen und Wind raten ab, Schneefall auf normalen Wegen nicht', () 
 });
 test('Regeln: Nässe und Frost in der Nacht heißt Eis auf dem Klettersteig', () => {
   const eis = fen((d, h) => d === 0 && h > 19 ? { t: -1, mm: .4, p: 70 } : d === 1 && h < 8 ? { t: -3 } : { t: 2 }); assert.equal(stufe(w.bewerte(tour({ regel: 'eis' }), eis)), 2); assert.equal(stufe(w.bewerte(tour({ regel: 'grat' }), eis)), 1); assert.equal(stufe(w.bewerte(tour(), eis)), 0);
+  const knapp = fen(() => ({ t: 1 })); assert.equal(stufe(w.bewerte(tour({ regel: 'eis' }), knapp)), 1); assert.equal(stufe(w.bewerte(tour(), knapp)), 0);
   const liegt = fen(() => ({ t: 1, sh: 6 })); assert.equal(stufe(w.bewerte(tour({ regel: 'trocken' }), liegt)), 2); assert.equal(stufe(w.bewerte(tour(), liegt)), 0);
 });
 test('Regeln: Bach nach viel Regen, Schnee auf Biketrails', () => {

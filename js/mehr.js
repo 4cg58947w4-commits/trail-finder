@@ -24,7 +24,7 @@ function regler(k, name, einheit, von, bis) {
 function wetterTeil() {
   const s = wetter.stand; return teil('wetter', 'Wetter', regler('regen', 'Regenrisiko höchstens', '%', 20, 70), regler('boe', 'Böen höchstens', 'km/h', 30, 80),
     absatz('Darüber rät die App ab, knapp darunter steht „Mit Vorsicht“. Schnee zählt nicht als Regen. Das Wetter wird beim Öffnen geladen, höchstens einmal je Stunde.'),
-    absatz(`Open-Meteo: ${s.om ? zeitpunkt(s.om) : 'noch nicht geladen'}. DWD: ${s.dwd ? zeitpunkt(s.dwd) : 'noch nicht geladen'}.`));
+    absatz(`Open-Meteo: ${s.om ? zeitpunkt(s.om) : 'noch nicht geladen'}${s.grund ? ` (zuletzt nicht erreichbar: ${s.grund})` : ''}. DWD: ${s.dwd ? zeitpunkt(s.dwd) : 'noch nicht geladen'}.`));
 }
 
 /* ---------- Karten für unterwegs ---------- */

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.0.1 (01.01.2027)
+
+- fällt Open-Meteo aus, kommt die ganze Woche vom DWD, der Grund steht unter „Mehr“
+- nahe null Grad gilt auf Klettersteigen, Graten und in Klammen als „Mit Vorsicht“
+- keine hellen Fugen mehr zwischen den Kartenkacheln
+
 ## 1.0.0 (01.01.2027)
 
 Erste Fassung als Web-App für den Home-Bildschirm, mit den 39 Touren der bisherigen Karte.
