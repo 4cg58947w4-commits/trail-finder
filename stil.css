@@ -266,7 +266,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 .blattdialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:calc(100% - 40px - var(--so));border-radius:18px 18px 0 0;overflow:hidden}
 .blattdialog[open]{display:flex;flex-direction:column}
 .dkopf{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--linie);flex:none}
-.dkopf h2{font-size:24px}
+.dkopf h2{font-size:24px;outline:0}
 .dkopf button{width:44px;height:44px;display:grid;place-items:center}
 .dinhalt{overflow-y:auto;padding:14px 16px 18px;display:grid;gap:18px;overscroll-behavior:contain}
 .dinhalt:last-child{padding-bottom:calc(22px + var(--su))}
