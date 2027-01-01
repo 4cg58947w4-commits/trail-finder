@@ -8,32 +8,32 @@
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem}input{font:inherit;padding:.5rem;width:14rem}button{font:inherit;padding:.5rem 1rem}pre{white-space:pre-wrap;font-size:13px}label{display:block;margin:.5rem 0}</style>
 <h1>Parkplätze an einer Strecke</h1>
 <p>Zeigt öffentliche Parkplätze aus OpenStreetMap rund um den Start und entlang der Strecke: Lage, Abstand zum Start und zur Strecke, Merkmale. Gehört zur Recherche jeder neuen Tour, danach mit der Tourenseite abgleichen.</p>
-<form><label>Tour, zum Beispiel W1 oder W1,T2 oder alle: <input name="tour"></label><label>oder Punkte, zum Beispiel 50.515,6.987 | 50.1,7.1: <input name="punkt"></label><label>Umkreis in Metern: <input name="um" value="700"></label><label><input type="checkbox" name="strecke" value="1" style="width:auto"> auch entlang der ganzen Strecke</label><button>Suchen</button></form>
+<form><label>Tour, zum Beispiel W1 oder W1,T2 oder alle: <input name="tour"></label><label>oder Punkte, zum Beispiel 50.515,6.987 | 50.1,7.1: <input name="punkt"></label><label>Umkreis in Metern: <input name="um" value="700"></label><label>statt Parkplätzen Orte und Wege mit diesem Namen: <input name="name"></label><label><input type="checkbox" name="strecke" value="1" style="width:auto"> auch entlang der ganzen Strecke</label><button>Suchen</button></form>
 <pre id="aus"></pre>
 <script type="module">
 import { weg, abstand } from '../js/strecke.js';
-const F = new URLSearchParams(location.search), aus = document.querySelector('#aus'), Z = 14, UM = +(F.get('um') || 700), ENTLANG = F.has('strecke');
+const F = new URLSearchParams(location.search), aus = document.querySelector('#aus'), Z = 14, UM = +(F.get('um') || 700), ENTLANG = F.has('strecke'), MUSTER = F.get('name') ? new RegExp(F.get('name'), 'i') : null;
 for (const [k, v] of F) { const e = document.querySelector(`[name=${k}]`); if (e) e.type === 'checkbox' ? e.checked = true : e.value = v; }
 const lies = async u => { const a = await fetch(u); if (!a.ok) throw Error(a.status + ' ' + u); return a; };
-// Vektorkachel lesen: nur die Ebene „poi“, nur Parkplätze
-function lese(b) {
+// Vektorkachel lesen: Parkplätze aus der Ebene „poi“, mit Muster alles, was so heißt
+function lese(b, muster) {
   const t = new TextDecoder(), D = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const felder = function* (a, e) { const zahl = () => { let n = 0, f = 1, x; do { x = b[a++]; n += (x & 127) * f; f *= 128; } while (x > 127); return n; }; while (a < e) { const k = zahl(), nr = Math.floor(k / 8), art = k & 7; if (art === 0) yield [nr, zahl()]; else if (art === 2) { const l = zahl(); yield [nr, a, a += l]; } else if (art === 5) { yield [nr, D.getFloat32(a, true)]; a += 4; } else { yield [nr, D.getFloat64(a, true)]; a += 8; } } };
   const liste = (a, e) => { const l = []; while (a < e) { let n = 0, f = 1, x; do { x = b[a++]; n += (x & 127) * f; f *= 128; } while (x > 127); l.push(n); } return l; }, zz = n => n % 2 ? -(n + 1) / 2 : n / 2, erg = [];
   for (const [n, a, e] of felder(0, b.length)) if (n === 3) {
     let name = '', weite = 4096; const keys = [], werte = [], dinge = [];
     for (const [m, x, y] of felder(a, e)) { if (m === 1) name = t.decode(b.subarray(x, y)); else if (m === 2) dinge.push([x, y]); else if (m === 3) keys.push(t.decode(b.subarray(x, y))); else if (m === 4) { let w = null; for (const [p, q, r] of felder(x, y)) w = p === 1 ? t.decode(b.subarray(q, r)) : q; werte.push(w); } else if (m === 5) weite = x; }
-    if (name === 'poi') for (const [x, y] of dinge) { let id = 0, tags = [], geo = []; for (const [m, p, q] of felder(x, y)) { if (m === 1) id = p; else if (m === 2) tags = liste(p, q); else if (m === 4) geo = liste(p, q); } const o = {}; for (let i = 0; i < tags.length; i += 2) o[keys[tags[i]]] = werte[tags[i + 1]]; if (o.class === 'parking' || o.subclass === 'parking') erg.push({ id, name: o.name || '', x: zz(geo[1]) / weite, y: zz(geo[2]) / weite }); }
+    if (name === 'poi' || muster) for (const [x, y] of dinge) { let id = 0, tags = [], geo = []; for (const [m, p, q] of felder(x, y)) { if (m === 1) id = p; else if (m === 2) tags = liste(p, q); else if (m === 4) geo = liste(p, q); } const o = {}; for (let i = 0; i < tags.length; i += 2) o[keys[tags[i]]] = werte[tags[i + 1]]; if (muster ? muster.test(o.name || '') : o.class === 'parking' || o.subclass === 'parking') erg.push({ id, name: o.name || '', art: name + ' ' + (o.class || ''), x: zz(geo[1]) / weite, y: zz(geo[2]) / weite }); }
   }
   return erg;
 }
 const kachel = ([la, lo]) => { const n = 2 ** Z, s = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360 * n, (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
 const ort = (x, y) => { const n = 2 ** Z; return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; };
 const gemerkt = new Map(); let vorlage = '';
-async function kachelPois(x, y) { const k = x + '/' + y; if (!gemerkt.has(k)) gemerkt.set(k, lies(vorlage.replace('{z}', Z).replace('{x}', x).replace('{y}', y)).then(a => a.arrayBuffer()).then(p => lese(new Uint8Array(p)).map(o => ({ ...o, pos: ort(x + o.x, y + o.y) })))); return gemerkt.get(k); }
+async function kachelPois(x, y) { const k = x + '/' + y; if (!gemerkt.has(k)) gemerkt.set(k, lies(vorlage.replace('{z}', Z).replace('{x}', x).replace('{y}', y)).then(a => a.arrayBuffer()).then(p => lese(new Uint8Array(p), MUSTER).map(o => ({ ...o, pos: ort(x + o.x, y + o.y) })))); return gemerkt.get(k); }
 async function suche(punkte, um) { // alle Parkplätze höchstens „um“ Meter von einem der Punkte
   const ks = new Set(); for (const p of punkte) { const g = um / (40075016 * Math.cos(p[0] * Math.PI / 180)) * 2 ** Z, [x, y] = kachel(p); for (let i = Math.floor(x - g); i <= Math.floor(x + g); i++) for (let j = Math.floor(y - g); j <= Math.floor(y + g); j++) ks.add(i + '/' + j); }
-  const l = new Map(); for (const k of ks) for (const o of await kachelPois(...k.split('/').map(Number))) { const ab = Math.min(...punkte.map(p => abstand(p, o.pos))); if (ab <= um) l.set(o.id, { ...o, ab }); } return [...l.values()];
+  const l = new Map(); for (const k of ks) for (const o of await kachelPois(...k.split('/').map(Number))) { const ab = Math.min(...punkte.map(p => abstand(p, o.pos))); if (ab <= um) l.set(MUSTER ? o.name + o.art + o.pos.map(n => n.toFixed(3)) : o.id, { ...o, ab }); } return [...l.values()];
 }
 const ART = { 1: 'node', 2: 'way', 3: 'relation' }, TAGS = ['name', 'access', 'fee', 'charge', 'capacity', 'parking', 'surface', 'maxstay', 'maxheight', 'opening_hours', 'operator', 'description', 'hiking', 'website'];
 async function angaben(ids) { // Merkmale aus OpenStreetMap, gebündelt
@@ -45,9 +45,10 @@ try {
     const [T, S] = await Promise.all(['touren', 'strecken'].map(async d => (await lies(`../daten/${d}.json`)).json())), ziele = [];
     for (const x of (F.get('punkt') || '').split('|').filter(Boolean)) ziele.push({ id: 'Punkt', start: x.split(',').map(Number), p: [] });
     const w = (F.get('tour') || '').toUpperCase().split(','); for (const t of T) if (w.includes('ALLE') || w.includes(t.id)) { const s = S.find(s => s.id === t.track); ziele.push({ id: t.id, name: t.name, start: t.start, p: s ? weg(s).p : [] }); }
-    for (const z of ziele) { const l = new Map((await suche([z.start], UM)).map(o => [o.id, o])); if (ENTLANG && z.p.length) for (const o of await suche(z.p.filter((_, i) => i % 4 === 0), 150)) if (!l.has(o.id)) l.set(o.id, o); z.l = [...l.values()]; }
-    let m = {}, hinweis = ''; try { m = await angaben([...new Set(ziele.flatMap(z => z.l.map(o => o.id)))]); } catch (e) { hinweis = 'Merkmale nicht geladen: ' + e.message + '\n'; }
-    aus.textContent = hinweis + ziele.map(z => `## ${z.id} ${z.name || ''} (${z.start})\n` + z.l.filter(o => !/^(private|no|customers|permit)$/.test(m[o.id]?.access || '') && +(m[o.id]?.capacity ?? 9) > 4).map(o => ({ ...o, st: Math.round(abstand(z.start, o.pos)), we: z.p.length ? Math.round(Math.min(...z.p.map(p => abstand(p, o.pos)))) : null })).sort((a, b) => a.st - b.st).slice(0, +(F.get('zahl') || 9)).map(o => `${o.pos.map(n => n.toFixed(5))} ${o.st}m${o.we == null ? '' : '/' + o.we + 'm'} ${ART[o.id % 10]?.[0]}${Math.floor(o.id / 10)} ${TAGS.filter(k => m[o.id]?.[k] && !(k === 'parking' && m[o.id][k] === 'surface')).map(k => k + '=' + m[o.id][k]).join('; ') || o.name}`).join('\n')).join('\n');
+    if (MUSTER) { aus.textContent = ''; for (const z of ziele) { const l = [...(await suche([z.start], UM))].sort((a, b) => a.name < b.name ? -1 : 1); aus.textContent += `## ${z.start}\n` + l.map(o => `${o.name} (${o.art}) ${o.pos.map(n => n.toFixed(5))} ${Math.round(o.ab)}m`).join('\n') + '\n'; } }
+    else for (const z of ziele) { const l = new Map((await suche([z.start], UM)).map(o => [o.id, o])); if (ENTLANG && z.p.length) for (const o of await suche(z.p.filter((_, i) => i % 4 === 0), 150)) if (!l.has(o.id)) l.set(o.id, o); z.l = [...l.values()]; }
+    if (!MUSTER) { let m = {}, hinweis = ''; try { m = await angaben([...new Set(ziele.flatMap(z => z.l.map(o => o.id)))]); } catch (e) { hinweis = 'Merkmale nicht geladen: ' + e.message + '\n'; }
+    aus.textContent = hinweis + ziele.map(z => `## ${z.id} ${z.name || ''} (${z.start})\n` + z.l.filter(o => !/^(private|no|customers|permit)$/.test(m[o.id]?.access || '') && +(m[o.id]?.capacity ?? 9) > 4).map(o => ({ ...o, st: Math.round(abstand(z.start, o.pos)), we: z.p.length ? Math.round(Math.min(...z.p.map(p => abstand(p, o.pos)))) : null })).sort((a, b) => a.st - b.st).slice(0, +(F.get('zahl') || 9)).map(o => `${o.pos.map(n => n.toFixed(5))} ${o.st}m${o.we == null ? '' : '/' + o.we + 'm'} ${ART[o.id % 10]?.[0]}${Math.floor(o.id / 10)} ${TAGS.filter(k => m[o.id]?.[k] && !(k === 'parking' && m[o.id][k] === 'surface')).map(k => k + '=' + m[o.id][k]).join('; ') || o.name}`).join('\n')).join('\n'); }
   }
 } catch (e) { aus.textContent = 'Fehler: ' + e.message; }
 </script>
