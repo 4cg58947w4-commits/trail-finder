@@ -3,7 +3,7 @@
      werte     Einstellungen, letzte Vorhersage
      eintraege je Tour: sterne, notiz, datum, fav, stand
      gpx       je Tour: eigener Track, stand
-     bilder    je Bild: tour, zeit, blob
+     bilder    je Bild: tour, zeit, bytes, typ (nach außen: blob)
      packen    je Tour: für unterwegs gespeicherte Adressen und Größe */
 const NAME = 'trail-finder', FASSUNG = 1, LAGER = ['werte', 'eintraege', 'gpx', 'bilder', 'packen'];
 let offen = null;
@@ -23,16 +23,19 @@ async function tu(lager, art, f, nochmal = true) {
     if (nochmal && (e?.name === 'InvalidStateError' || e?.name === 'UnknownError' || /connection/i.test(e?.message || ''))) { offen = null; return tu(lager, art, f, false); } throw e;
   }
 }
+// Bilder liegen als Bytes in der Datenbank. Mit Blobs darin gibt es in Safari immer wieder Ärger, im privaten Modus gehen sie gar nicht
+const hinein = async v => v?.blob ? { tour: v.tour, zeit: v.zeit, bytes: await v.blob.arrayBuffer(), typ: v.blob.type || 'image/jpeg' } : v;
+const heraus = v => v?.bytes ? { tour: v.tour, zeit: v.zeit, blob: new Blob([v.bytes], { type: v.typ }) } : v;
 export const hol = (lager, k) => tu(lager, 'readonly', s => s.get(k));
 const EIGEN = ['eintraege', 'gpx', 'bilder'], hoerer = new Set(); // eigene Einträge: Änderungen interessieren den Abgleich
 export const beiSchreiben = f => hoerer.add(f);
-export async function leg(lager, k, v, still) { await tu(lager, 'readwrite', s => s.put(v, k)); if (!still && EIGEN.includes(lager)) hoerer.forEach(f => f()); }
+export async function leg(lager, k, v, still) { if (lager === 'bilder') v = await hinein(v); await tu(lager, 'readwrite', s => s.put(v, k)); if (!still && EIGEN.includes(lager)) hoerer.forEach(f => f()); }
 export async function weg(lager, k, still) {
   await tu(lager, 'readwrite', s => s.delete(k)); if (still || !EIGEN.includes(lager)) return;
   const g = (await hol('werte', 'geloescht')) || {}; g[lager + '/' + k] = new Date().toISOString(); await tu('werte', 'readwrite', s => s.put(g, 'geloescht')); hoerer.forEach(f => f());
 }
 export async function alle(lager) { // {Schlüssel: Wert}
-  const d = await db(); return new Promise((ok, nein) => { const o = {}, a = d.transaction(lager).objectStore(lager).openCursor(); a.onsuccess = () => { const c = a.result; if (!c) return ok(o); o[c.key] = c.value; c.continue(); }; a.onerror = () => nein(a.error); });
+  const d = await db(); return new Promise((ok, nein) => { const o = {}, a = d.transaction(lager).objectStore(lager).openCursor(); a.onsuccess = () => { const c = a.result; if (!c) return ok(o); o[c.key] = lager === 'bilder' ? heraus(c.value) : c.value; c.continue(); }; a.onerror = () => nein(a.error); });
 }
 export const werte = { lies: k => hol('werte', k), schreib: (k, v) => leg('werte', k, v) };
 

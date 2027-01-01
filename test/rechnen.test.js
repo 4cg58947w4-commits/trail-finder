@@ -55,6 +55,12 @@ test('Fahrplan: Start rückt hinter den Regen, bleibt aber vor Sonnenuntergang',
 test('Abfahrt nie nach der spätesten Abfahrt, für alle Touren und das ganze Jahr', () => { w._setze({ om: {}, dwd: {}, warnungen: {} }); for (const t of T) { t.pause = 30; for (let i = 0; i < 365; i += 9) { const p = w.urteil(t, plusTage('2028-01-01', i)).plan; if (!p.zuLang) assert.ok(p.los <= p.spaetestens, `${t.id} ${i}: ${p.los} ${p.spaetestens}`); } } });
 test('Heute: zu spät zum Losfahren', () => {
   const t = tour({ dauer: 300 }), r = w.rahmen(t, '2027-01-02', new Date('2027-01-02T11:30:00+01:00')); assert.ok(r.zuSpaet); assert.ok(!w.rahmen(t, '2027-01-02', new Date('2027-01-02T07:00:00+01:00')).zuSpaet); assert.ok(!w.rahmen(t, '2027-01-03', new Date('2027-01-02T20:00:00+01:00')).zuSpaet);
+  const lang = tour({ dauer: 390, pause: 60, fahrtMin: 60 }); assert.ok(w.rahmen(lang, TAG, new Date('2027-01-02T09:00:00+01:00')).zuSpaet); assert.ok(!w.rahmen(lang, TAG, new Date('2027-01-02T05:30:00+01:00')).zuSpaet); // zu lang für den Tag: dann zählt der Sonnenaufgang
+});
+test('Tageslicht: lange Touren sind im Winter „mit Vorsicht“, im Sommer nicht', () => {
+  const t = tour({ id: 'W94', dauer: 390, pause: 60 }); w._setze({ orte: ORTE, om: { '50.5,7': reihe(() => ({ t: 5 })) }, dwd: {}, warnungen: {} }); const u = w.urteil(t, TAG), rest = u.plan.unter - u.plan.auto;
+  assert.equal(u.n, 1); assert.equal(u.g[0].txt, 'Tageslicht wird knapp'); assert.ok(rest > 0 && rest < 60, 'Rest ' + rest); assert.equal(w.urteil(tour({ id: 'W93', dauer: 480, pause: 60 }), TAG).g[0].txt, 'länger als das Tageslicht'); assert.equal(w.urteil(tour({ id: 'W92', dauer: 240, pause: 60 }), TAG).n, 0);
+  w._setze({ om: {} }); assert.equal(w.urteil(t, TAG).n, null); assert.equal(w.urteil(t, TAG).g.length, 1); assert.equal(w.urteil(t, '2027-06-12').g.length, 0);
 });
 test('Sonnenzeiten in Altenahr am 2. Januar stimmen auf wenige Minuten', () => { const [a, u] = w.sonne([50.515, 6.987], TAG); assert.ok(Math.abs(a - (8 * 60 + 33)) < 6, 'Aufgang ' + a); assert.ok(Math.abs(u - (16 * 60 + 40)) < 6, 'Untergang ' + u); });
 test('Saison und Öffnungszeiten raten auch ohne Wetter ab', () => { w._setze({ om: {}, dwd: {}, warnungen: {} }); assert.equal(w.urteil(tour({ id: 'W97', monate: [5] }), TAG).n, 2); assert.equal(w.urteil(tour({ id: 'W96' }), TAG).n, null); });

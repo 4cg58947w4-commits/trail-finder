@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.0.2 (01.01.2027)
+
+- Touren, die nicht ins Tageslicht passen, stehen auf „Mit Vorsicht“, mit dem Abstand zum Sonnenuntergang
+- „Beste zuerst“ stellt Wanderungen unter 5 km hinter die längeren
+- eigene Bilder liegen als Bytes statt als Blob auf dem Gerät, das hält in Safari zuverlässiger
+
 ## 1.0.1 (01.01.2027)
 
 - fällt Open-Meteo aus, kommt die ganze Woche vom DWD, der Grund steht unter „Mehr“

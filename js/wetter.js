@@ -120,7 +120,7 @@ const auf5 = x => Math.round(x / 5) * 5, ab5 = x => Math.floor(x / 5) * 5;
 export function rahmen(t, d, jetzt = new Date()) { // in welchem Rahmen kann man an der Tour starten? Minuten Ortszeit
   const [auf, unter] = sonne(t.start, d), dauer = t.dauer + t.pause, spaet = ab5(unter - 60 - dauer), heute = d === iso(jetzt), erste = f => zuLang ? auf5(auf) : Math.min(spaet, auf5(f));
   let frueh = Math.max(auf, t.wochenendeWinter ? 600 : 570); const zuLang = spaet < auf - 15;
-  if (heute) { const los = berlin(jetzt) + 20 + t.fahrtMin + 10; if (los > spaet + 5) return { auf, unter, dauer, spaet, zuLang, zuSpaet: !zuLang, erste: erste(frueh) }; frueh = Math.max(frueh, los); }
+  if (heute) { const los = berlin(jetzt) + 20 + t.fahrtMin + 10; if (los > (zuLang ? auf : spaet) + 5) return { auf, unter, dauer, spaet, zuLang, zuSpaet: true, erste: erste(frueh) }; frueh = Math.max(frueh, los); }
   return { auf, unter, dauer, spaet, zuLang, zuSpaet: false, erste: erste(frueh) };
 }
 function plane(t, d, r, korr) { // sucht im Rahmen die Startzeit mit dem besten Wetter
@@ -150,10 +150,11 @@ export function urteil(t, d) {
   if (t.wochenendeWinter && (mo < 4 || mo > 10) && ausIso(d).getDay() % 6) fest.push({ k: 'zeiten', n: 2, txt: 'im Winter nur Sa und So geöffnet' });
   let plan = haupt ? plane(t, d, haupt, 0) : plane(t, d, zweit, korr), w = haupt ? plan.w : null, wd = zweit && fenster(zweit, d, plan.start, plan.auto, korr);
   if (plan.zuSpaet) fest.push({ k: 'zeit', n: 2, txt: 'heute zu spät zum Losfahren' });
+  else if (plan.zuLang) fest.push({ k: 'licht', n: 1, txt: plan.auto <= plan.unter ? 'Tageslicht wird knapp' : 'länger als das Tageslicht' }); // Regel: eine Stunde vor Sonnenuntergang am Auto
   const a = w && bewerte(t, w), b = wd && bewerte(t, wd), g = a && b ? zusammen(a, b) : a || b, alle = [...fest, ...(g || []), ...warnTexte(t, d, plan)].sort((x, y) => y.n - x.n);
   const regen = l => l?.find(x => x.k === 'regen')?.n || 0;
   const u = { n: alle.length ? Math.max(...alle.map(x => x.n)) : g ? 0 : null, g: alle, w: w || wd || null, wd: w ? wd : null, plan, nurDwd: !w && !!wd, einig: !!(a && b) && regen(a) === regen(b), zwei: !!(a && b) };
-  if (!g && !fest.length) u.n = null; if (!g && fest.length && !u.w) u.n = 2;
+  if (!g) u.n = fest.some(x => x.n > 1) ? 2 : null; // ohne Vorhersage raten nur Saison, Öffnungszeit und Uhrzeit ab
   merk.set(key, u); return u;
 }
 export const hatTag = d => Object.values(om).some(r => { const i = tageAb(r.von, d); return i >= 0 && i <= TAGE && r.t[i * 24 + 12] != null; }) || Object.values(dwd).some(r => { const i = tageAb(r.von, d); return i >= 0 && i <= TAGE && r.t[i * 24 + 12] != null; });
