@@ -8,7 +8,7 @@
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem}input{font:inherit;padding:.5rem;width:14rem}button{font:inherit;padding:.5rem 1rem}pre{white-space:pre-wrap;font-size:13px}label{display:block;margin:.5rem 0}</style>
 <h1>Parkplätze an einer Strecke</h1>
 <p>Zeigt öffentliche Parkplätze aus OpenStreetMap rund um den Start und entlang der Strecke: Lage, Abstand zum Start und zur Strecke, Merkmale. Gehört zur Recherche jeder neuen Tour, danach mit der Tourenseite abgleichen.</p>
-<form><label>Tour, zum Beispiel W1 oder W1,T2 oder alle: <input name="tour"></label><label>oder Punkt, zum Beispiel 50.515,6.987: <input name="punkt"></label><label>Umkreis in Metern: <input name="um" value="700"></label><label><input type="checkbox" name="strecke" value="1" style="width:auto"> auch entlang der ganzen Strecke</label><button>Suchen</button></form>
+<form><label>Tour, zum Beispiel W1 oder W1,T2 oder alle: <input name="tour"></label><label>oder Punkte, zum Beispiel 50.515,6.987 | 50.1,7.1: <input name="punkt"></label><label>Umkreis in Metern: <input name="um" value="700"></label><label><input type="checkbox" name="strecke" value="1" style="width:auto"> auch entlang der ganzen Strecke</label><button>Suchen</button></form>
 <pre id="aus"></pre>
 <script type="module">
 import { weg, abstand } from '../js/strecke.js';
@@ -43,7 +43,7 @@ try {
   if (F.get('tour') || F.get('punkt')) {
     aus.textContent = 'Wird gesucht …'; vorlage = (await (await lies('https://tiles.openfreemap.org/planet')).json()).tiles[0];
     const [T, S] = await Promise.all(['touren', 'strecken'].map(async d => (await lies(`../daten/${d}.json`)).json())), ziele = [];
-    if (F.get('punkt')) ziele.push({ id: 'Punkt', start: F.get('punkt').split(',').map(Number), p: [] });
+    for (const x of (F.get('punkt') || '').split('|').filter(Boolean)) ziele.push({ id: 'Punkt', start: x.split(',').map(Number), p: [] });
     const w = (F.get('tour') || '').toUpperCase().split(','); for (const t of T) if (w.includes('ALLE') || w.includes(t.id)) { const s = S.find(s => s.id === t.track); ziele.push({ id: t.id, name: t.name, start: t.start, p: s ? weg(s).p : [] }); }
     for (const z of ziele) { const l = new Map((await suche([z.start], UM)).map(o => [o.id, o])); if (ENTLANG && z.p.length) for (const o of await suche(z.p.filter((_, i) => i % 4 === 0), 150)) if (!l.has(o.id)) l.set(o.id, o); z.l = [...l.values()]; }
     let m = {}, hinweis = ''; try { m = await angaben([...new Set(ziele.flatMap(z => z.l.map(o => o.id)))]); } catch (e) { hinweis = 'Merkmale nicht geladen: ' + e.message + '\n'; }
