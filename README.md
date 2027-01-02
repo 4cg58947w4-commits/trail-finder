@@ -38,7 +38,7 @@ Wird beim Öffnen geladen, höchstens einmal je Stunde. Wer die App nicht öffne
 Diese Angaben sind Pflicht, `npm test` prüft sie:
 
 1. **Runde zuerst.** Gesucht sind Touren, die am Auto beginnen und enden. `route` ist `runde`, `hinzurueck`, `park` (Trailpark) oder `strecke`. Nur `strecke` endet woanders und braucht `zurueck`, zum Beispiel „mit der Rurtalbahn“. Solche Touren zeigt die App erst mit „Alle Touren“
-2. **Parkplatz.** `parken` nennt mindestens einen, der empfohlene steht vorn: `name`, `pos`, `preis` (leer, wenn nicht angegeben), `osm` (Objekt in OpenStreetMap), bei Bedarf `info`. `werkzeug/parken.html?punkt=50.515,6.987&um=700` findet öffentliche Parkplätze, danach mit der Tourenseite abgleichen
+2. **Parkplatz.** `parken` nennt mindestens einen, der empfohlene steht vorn: `name`, `pos`, `preis` (leer, wenn nicht angegeben), `osm` (Objekt in OpenStreetMap), bei Bedarf `info`. `werkzeug/parken.html?punkt=50.515,6.987&um=700` findet Parkplätze samt Gebührenzeiten (`fee:conditional`), danach auf der Karte und mit der Tourenseite prüfen, ob der Platz für alle da ist und nicht zu einer Klinik oder einem Laden gehört
 3. **Track.** `werkzeug/strecke.html` baut aus einer markierten Route (`?relation=7904347`) oder aus Wegpunkten (`?punkte=50.1,7.1|50.2,7.2`) den Eintrag für `daten/strecken.json` und sagt, ob es eine Runde ist
 4. **Fußweg vom Auto.** `werkzeug/strecke.html?zubringer=W1` sucht ihn, `node werkzeug/zubringer.mjs zeilen.txt` hängt ihn an. So beginnt und endet jedes GPX am Parkplatz
 

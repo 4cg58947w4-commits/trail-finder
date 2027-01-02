@@ -35,7 +35,7 @@ async function suche(punkte, um) { // alle Parkplätze höchstens „um“ Meter
   const ks = new Set(); for (const p of punkte) { const g = um / (40075016 * Math.cos(p[0] * Math.PI / 180)) * 2 ** Z, [x, y] = kachel(p); for (let i = Math.floor(x - g); i <= Math.floor(x + g); i++) for (let j = Math.floor(y - g); j <= Math.floor(y + g); j++) ks.add(i + '/' + j); }
   const l = new Map(); for (const k of ks) for (const o of await kachelPois(...k.split('/').map(Number))) { const ab = Math.min(...punkte.map(p => abstand(p, o.pos))); if (ab <= um) l.set(MUSTER ? o.name + o.art + o.pos.map(n => n.toFixed(3)) : o.id, { ...o, ab }); } return [...l.values()];
 }
-const ART = { 1: 'node', 2: 'way', 3: 'relation' }, TAGS = ['name', 'access', 'fee', 'charge', 'capacity', 'parking', 'surface', 'maxstay', 'maxheight', 'opening_hours', 'operator', 'description', 'hiking', 'website'];
+const ART = { 1: 'node', 2: 'way', 3: 'relation' }, TAGS = ['name', 'access', 'fee', 'fee:conditional', 'charge', 'capacity', 'parking', 'surface', 'maxstay', 'maxheight', 'opening_hours', 'operator', 'description', 'hiking', 'website'];
 async function angaben(ids) { // Merkmale aus OpenStreetMap, gebündelt
   const aus = {}; for (const art of [1, 2, 3]) { const l = ids.filter(i => i % 10 === art).map(i => Math.floor(i / 10)); for (let i = 0; i < l.length; i += 150) { const n = ART[art] + 's', j = await (await lies(`https://api.openstreetmap.org/api/0.6/${n}.json?${n}=${l.slice(i, i + 150)}`)).json(); for (const e of j.elements) aus[e.id * 10 + art] = e.tags || {}; } } return aus;
 }
