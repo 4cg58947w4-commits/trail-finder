@@ -5,6 +5,9 @@ export const std = m => Math.floor(m / 60) + ':' + String(Math.round(m % 60)).pa
 export const uhr = m => std((Math.round(m) + 1440) % 1440);
 export const grenze = (x, a, b) => Math.max(a, Math.min(b, x));
 
+// Ist Version a neuer als b? „1.10.0“ kommt nach „1.9.2“
+export const neuer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number), i = [0, 1, 2].find(i => x[i] !== y[i]); return i !== undefined && x[i] > y[i]; };
+
 // Tage laufen als Text „2027-01-02“ durch die App, immer in Ortszeit
 export const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 export const ausIso = t => { const [a, b, c] = t.split('-').map(Number); return new Date(a, b - 1, c); };

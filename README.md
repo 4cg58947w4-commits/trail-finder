@@ -27,7 +27,7 @@ Wird beim Öffnen geladen, höchstens einmal je Stunde. Wer die App nicht öffne
 | `js/karte.js`, `js/strecke.js` | Kartenebenen und Standort, Geometrie der Strecken |
 | `js/gpx.js`, `js/unterwegs.js` | GPX bauen, lesen und teilen, Karte für unterwegs |
 | `js/speicher.js`, `js/abgleich.js` | Ablage auf dem Gerät, freiwilliger Abgleich mit dem privaten Repository `trail-finder-daten` |
-| `js/mehr.js` | Blatt „Mehr“, Installation, neue Fassungen |
+| `js/mehr.js`, `js/version.js` | Blatt „Mehr“ und Installation, Versionsanzeige und neue Versionen |
 | `sw.js` | Start ohne Netz, Fotos und Kartenkacheln im Zwischenspeicher |
 | `daten/` | `touren.json`, `strecken.json` (Polylines und Höhen), `fotos.json`, `wetterorte.json` |
 | `gpx/`, `foto/` | fertige GPX-Dateien, Fotos mit Vorschaubildern in `foto/klein/` |
@@ -48,10 +48,10 @@ Die beiden Seiten laufen im Browser auf der ausgelieferten Adresse und lesen die
 
 1. Ändern, zum Beispiel eine Tour in `daten/touren.json` (Felder wie bei den vorhandenen, `status` beginnt mit `offen`, `pruefen`, `umleitung` oder `gesperrt`)
 2. Neue oder geänderte Strecke: `npm run gpx`. Neue Fotos: `npm run lizenzen`
-3. `npm run fassung` zählt die Nummer hoch und schreibt die Dateiliste in `sw.js`. Ohne diesen Schritt bekommen Geräte die Änderung nicht
+3. `npm run fassung` zählt die Nummer hoch, schreibt die Dateiliste in `sw.js` und die Nummer in `fassung.json`. Ohne diesen Schritt bekommen Geräte die Änderung nicht
 4. `npm test` prüft Rechnung und Bedienung in Chromium. `npm run test:safari` prüft dasselbe im Motor von Safari (WebKit), nur in einer Wegwerf-Umgebung mit Ubuntu und root
 5. Auf `main` und `gh-pages` schieben. `gh-pages` wird ausgeliefert, beide Zweige sind immer gleich
 
-Geräte laden eine neue Fassung im Hintergrund und bieten dann „Neu starten“ an.
+Geräte laden eine neue Version im Hintergrund. Oben neben dem Wetterstand steht dann „Auf 1.3.0 wechseln“, nach dem Wechsel die neue Nummer mit grünem Haken. Der Haken erscheint nur, wenn die App ihre Nummer mit `fassung.json` auf dem Server verglichen hat.
 
 Quellen und Lizenzen: [LIZENZEN.md](LIZENZEN.md). Änderungen: [CHANGELOG.md](CHANGELOG.md).

@@ -1,4 +1,4 @@
-// Neue Fassung ausliefern: schreibt Nummer und Dateiliste in sw.js und js/fassung.js.
+// Neue Fassung ausliefern: schreibt Nummer und Dateiliste in sw.js, js/fassung.js und fassung.json.
 // Aufruf: node werkzeug/fassung.mjs [1.2.0]   Ohne Nummer wird die letzte Stelle hochgezählt.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,7 @@ const paket = JSON.parse(readFileSync('package.json', 'utf8')), wunsch = process
 const nr = wunsch || paket.version.replace(/\d+$/, n => +n + 1); if (!/^\d+\.\d+\.\d+$/.test(nr)) throw Error('Nummer bitte wie 1.2.0');
 const datum = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
 writeFileSync('js/fassung.js', `// Schreibt werkzeug/fassung.mjs, nicht von Hand ändern.\nexport const FASSUNG = '${nr}', DATUM = '${datum}';\n`);
+writeFileSync('fassung.json', JSON.stringify({ fassung: nr, datum }) + '\n'); // fragt die App beim Server ab, liegt deshalb bewusst nicht in TEILE
 const in_ = (ordner, muster) => readdirSync(ordner).filter(f => muster.test(f)).sort().map(f => ordner + '/' + f);
 const touren = JSON.parse(readFileSync('daten/touren.json', 'utf8')), fotos = JSON.parse(readFileSync('daten/fotos.json', 'utf8'));
 const erste = new Set(touren.map(t => fotos.filter(f => f.z[t.id]).sort((a, b) => a.z[t.id] - b.z[t.id])[0]).filter(Boolean).map(f => 'foto/klein/' + f.f));

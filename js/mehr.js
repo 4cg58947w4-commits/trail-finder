@@ -1,4 +1,4 @@
-// Blatt „Mehr“: Grenzwerte, Karten für unterwegs, Sicherung, Abgleich, Quellen. Dazu Installation und neue Fassungen.
+// Blatt „Mehr“: Grenzwerte, Karten für unterwegs, Sicherung, Abgleich, Quellen. Dazu die Anleitung für den Home-Bildschirm.
 import { zeitpunkt, iso, megabyte } from './hilfe.js';
 import { $, h, icon, link, hinweis, merken, teileDatei, alsApp, apple } from './dom.js';
 import { GRUND, DARUEBER, ebenen, zeigeEbenen } from './karte.js';
@@ -6,6 +6,7 @@ import { packen, entpacke } from './unterwegs.js';
 import * as wetter from './wetter.js';
 import * as sp from './speicher.js';
 import { abgleichTeil, beginneAbgleich } from './abgleich.js';
+import { zeichen, satz, frage, beiWechsel } from './version.js';
 import { FASSUNG, DATUM } from './fassung.js';
 
 let X = null, installFrage = null;
@@ -55,9 +56,12 @@ function quellenTeil() {
     q('Bewertungen', 'Von Komoot, Outdooractive, alpenvereinaktiv, AllTrails, HiiKER, Tourenseite und bikepark-online, abgerufen am 30.12.2026. Auf den Portalen ändern sie sich laufend. Wo die Bewertung für eine ähnliche Runde gilt, steht es dabei.'),
     q('Fahrzeit', 'Ab Remscheid, einfache Strecke, ohne Stau.'), q('Fotos', 'Aus Wikimedia Commons, Urheber und Lizenz stehen in der Großansicht. Die Bilder sind verkleinert und zugeschnitten.'));
 }
+const versionszeile = () => [zeichen(), h('div', {}, h('b', {}, `Version ${FASSUNG} vom ${DATUM}`), satz())];
+beiWechsel(() => $('.versionszeile')?.replaceChildren(...versionszeile()));
 function ueberTeil() {
   const wirt = location.hostname.endsWith('.github.io') && `https://github.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}`;
-  return teil('ueber', 'App', absatz(`Trail-Finder ${FASSUNG} vom ${DATUM}. `, wirt && link('Quelltext bei GitHub', wirt)), h('div', { class: 'taten' }, knopf('neu', 'Nach neuer Fassung suchen', async () => { const r = await navigator.serviceWorker?.getRegistration(); if (!r) { hinweis('Die App läuft hier ohne Zwischenspeicher.'); return; } try { await r.update(); } catch { hinweis('Keine Verbindung.'); return; } if (!r.installing && !r.waiting) hinweis('Ihr habt die neueste Fassung.'); }, 'breit'), !alsApp && (apple || installFrage) && knopf('handy', 'Auf den Home-Bildschirm legen', () => { $('#mehr').close(); if (installFrage) installFrage.prompt(); else anleitung(); }, 'breit')));
+  return teil('ueber', 'App', h('div', { class: 'versionszeile', role: 'status' }, versionszeile()), h('div', { class: 'taten' }, knopf('neu', 'Nach neuer Version suchen', frage, 'breit'),
+    !alsApp && (apple || installFrage) && knopf('handy', 'Auf den Home-Bildschirm legen', () => { $('#mehr').close(); if (installFrage) installFrage.prompt(); else anleitung(); }, 'breit')), wirt && absatz(link('Quelltext bei GitHub', wirt)));
 }
 
 /* ---------- Kartenebenen ---------- */
@@ -75,15 +79,3 @@ function anleitung() {
     absatz('Das geht am besten in Safari. Öffnet sich die Seite in einer anderen App, kopiert den Link und fügt ihn in Safari ein.')); $('#einrichten').showModal();
 }
 export function installHinweis() { if (alsApp || !apple || Date.now() - (merken.lies('einrichten') || 0) < 7 * 864e5 || $('dialog[open]')) return; merken.schreib('einrichten', Date.now()); anleitung(); }
-
-/* ---------- Service Worker: Start ohne Netz und neue Fassungen ---------- */
-export function beginneDienst() {
-  const sw = navigator.serviceWorker; if (!sw) return; const vorher = !!sw.controller; let laedt = false, geprueft = Date.now();
-  sw.addEventListener('controllerchange', () => { if (!vorher || laedt) return; laedt = true; location.reload(); });
-  sw.register('sw.js').then(r => {
-    if (!r) return;
-    const neu = () => { if (r.waiting && sw.controller) hinweis('Eine neue Fassung ist da.', { knopf: 'Neu starten', dauer: 0, tu() { r.waiting?.postMessage('uebernehmen'); } }); };
-    neu(); r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => w.state === 'installed' && neu()); }); r.active?.postMessage('pruefen');
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - geprueft > 36e5) { geprueft = Date.now(); r.update().catch(() => { }); } });
-  }).catch(e => console.warn('Service Worker', e.message));
-}

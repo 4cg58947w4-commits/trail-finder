@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.2.0 (02.01.2027)
+
+- Versionsanzeige oben neben dem Wetterstand, mit grünem Haken, sobald der Server bestätigt, dass das Gerät die neueste Version hat. Ohne Netz gibt es keinen Haken
+- Liegt eine neuere Version bereit, steht dort „Auf 1.3.0 wechseln“, ein Tippen genügt. Der Hinweis am unteren Rand verschwindet jetzt nach 15 Sekunden von selbst
+- die App fragt beim Öffnen, bei jeder Rückkehr und alle zehn Minuten nach, dafür gibt es die kleine Datei `fassung.json`
+
 ## 1.1.1 (02.01.2027)
 
 - Parkplätze nachgeprüft: Gebührenzeiten ergänzt, Namen genauer, bessere Plätze in Stavelot und St. Goarshausen

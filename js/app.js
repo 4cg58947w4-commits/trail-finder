@@ -7,7 +7,8 @@ import * as wetter from './wetter.js';
 import * as sp from './speicher.js';
 import { gpxDatei, gpxName, gpxAdresse, gpxLesen, zip } from './gpx.js';
 import { packen, beginnePacken, packe, entpacke, pruefePacken } from './unterwegs.js';
-import { beginneMehr, zeigeMehr, installHinweis, beginneDienst } from './mehr.js';
+import { beginneMehr, zeigeMehr, installHinweis } from './mehr.js';
+import { beginneDienst } from './version.js';
 
 const L = window.L, app = $('#app'), { urteil } = wetter;
 const SPERRSTAND = '29.12.2026', PARKSTAND = '01.01.2027';

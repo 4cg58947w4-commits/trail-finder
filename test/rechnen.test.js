@@ -1,13 +1,14 @@
 // Prüft Wetterregeln, Fahrplan, Geometrie, GPX und Zusammenführen. Aufruf: node --test "test/*.test.js"
-import { test } from 'node:test';
+import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import * as w from '../js/wetter.js';
 import * as g from '../js/strecke.js';
 import { gpxDatei, gpxAdresse, gpxName } from '../js/gpx.js';
 import { fuehreZusammen } from '../js/mischen.js';
-import { iso, plusTage, ascii } from '../js/hilfe.js';
+import { iso, plusTage, ascii, neuer } from '../js/hilfe.js';
 process.env.TZ = 'Europe/Berlin';
+mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-01T07:20:00+01:00') }); // sonst hängt das Ergebnis davon ab, wann die Prüfung läuft
 const lies = n => JSON.parse(readFileSync(new URL(`../daten/${n}.json`, import.meta.url), 'utf8'));
 const T = lies('touren'), S = Object.fromEntries(lies('strecken').map(s => [s.id, s])), ORTE = lies('wetterorte'), FOTOS = lies('fotos');
 const VON = '2027-01-01', TAG = '2027-01-02', tour = o => ({ id: 'W99', merkmale: ['Felsen'], regel: 'normal', monate: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], start: [50.5, 7], wetter: [50.5, 7, 500], dwd: 'ahr', land: 'DE', fahrtMin: 75, dauer: 240, pause: 60, ...o });
@@ -78,6 +79,9 @@ test('Touren sind vollständig', () => {
   assert.equal(new Set(T.map(t => t.id)).size, T.length);
   for (const t of T) { for (const k of ['name', 'gebiet', 'kurz', 'technik', 'startort', 'regel', 'wann']) assert.ok(t[k], `${t.id}: ${k}`); assert.ok(ORTE[t.dwd], t.id); assert.ok(['trocken', 'eis', 'grat', 'gipfel', 'normal'].includes(t.regel)); assert.ok(t.start[0] > 47 && t.start[0] < 53 && t.start[1] > 4 && t.start[1] < 12); assert.ok(t.stufe >= 1 && t.stufe <= 5); if (t.track) assert.ok(S[t.track], t.id); for (const [, u] of t.links) assert.match(u, /^https:\/\//); }
   for (const f of FOTOS) { assert.ok(existsSync(new URL('../foto/' + f.f, import.meta.url)) && existsSync(new URL('../foto/klein/' + f.f, import.meta.url)), f.f); assert.ok(f.a && f.l && f.u); }
+});
+test('Versionen vergleichen', () => {
+  assert.ok(neuer('1.2.0', '1.1.9')); assert.ok(neuer('1.10.0', '1.9.2')); assert.ok(neuer('2.0.0', '1.99.99')); assert.ok(!neuer('1.2.0', '1.2.0')); assert.ok(!neuer('1.1.9', '1.2.0')); assert.ok(!neuer('', '1.2.0'));
 });
 test('Jede Tour nennt Routenart und mindestens einen Parkplatz', () => { // Pflicht für jede neue Strecke, siehe README
   for (const t of T) {
