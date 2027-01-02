@@ -1,8 +1,8 @@
 # Quellen und Lizenzen
 
-## Strecken und Höhen
+## Strecken, Parkplätze und Höhen
 
-Verläufe in `daten/strecken.json` und `gpx/`: © OpenStreetMap-Mitwirkende, [Open Database License 1.0](https://www.openstreetmap.org/copyright). Ein Teil ist entlang beschriebener Wegpunkte mit Valhalla auf OpenStreetMap-Daten nachgebaut. Höhen aus einem Geländemodell. Keine Strecke ist abgelaufen.
+Verläufe in `daten/strecken.json` und `gpx/`, Parkplätze in `daten/touren.json`: © OpenStreetMap-Mitwirkende, [Open Database License 1.0](https://www.openstreetmap.org/copyright). Ein Teil ist entlang beschriebener Wegpunkte mit Valhalla auf OpenStreetMap-Daten nachgebaut. Höhen aus einem Geländemodell. Keine Strecke ist abgelaufen.
 
 ## Karten (werden beim Ansehen geladen)
 

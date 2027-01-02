@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.1.0 (02.01.2027)
+
+- Auswahl „Nur Rundtouren“ oder „Alle Touren“ oben im Filter. Voreingestellt sind Rundtouren: am Auto los und wieder am Auto an
+- jede Tour empfiehlt einen Parkplatz mit Gebühr und Navigation, oft auch einen Ausweichplatz. Auf der Karte stehen dafür Parkschilder
+- die Tracks der Runden beginnen und enden am empfohlenen Parkplatz, der Fußweg zur Strecke ist enthalten
+- neu: Felsenrunde Nideggen. Der Brocken-Track hat jetzt auch den Rückweg, die Streckentour bei Nideggen endet am Bahnhof Abenden
+- `npm test` lässt keine Tour ohne Routenart und Parkplatz durch
+
 ## 1.0.2 (01.01.2027)
 
 - Touren, die nicht ins Tageslicht passen, stehen auf „Mit Vorsicht“, mit dem Abstand zum Sonnenuntergang

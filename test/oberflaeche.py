@@ -4,7 +4,7 @@ import os, sys, io, json, re, shutil, tempfile, pathlib, datetime as dt
 os.environ.setdefault('PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS', '1')
 from playwright.sync_api import sync_playwright
 from nachbau import WURZEL, server, verbinde
-HEUTE, offen = dt.date(2027, 1, 1), []
+HEUTE, offen, TOUREN = dt.date(2027, 1, 1), [], json.loads((WURZEL / 'daten/touren.json').read_text('utf-8')); RUNDEN = sum(t['route'] != 'strecke' for t in TOUREN)
 def pruefe(name, gut, dazu=''):
     print(('ok     ' if gut else 'FEHLER ') + name + (f'  [{dazu}]' if dazu != '' and not gut else '')); gut or offen.append(name)
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
@@ -26,12 +26,12 @@ def tour(s, nr): s.evaluate(f"location.hash='#{nr}'"); s.wait_for_selector('#det
 def tag(s, n): s.click(f'#tage button >> nth={n}'); s.clock.run_for(600); s.wait_for_timeout(500)
 
 def bedienung(b, url):
-    s = handy(b, url); pruefe('39 Touren', s.locator('.tour').count() == 39, s.locator('.tour').count()); pruefe('ein Abruf bei Open-Meteo für alle Touren', s.zahl.get('open-meteo') == 1, s.zahl); pruefe('DWD prüft nur Kandidaten', 0 < s.zahl.get('brightsky', 0) <= 22, s.zahl)
+    s = handy(b, url); pruefe('alle Rundtouren', s.locator('.tour').count() == RUNDEN, s.locator('.tour').count()); pruefe('ein Abruf bei Open-Meteo für alle Touren', s.zahl.get('open-meteo') == 1, s.zahl); pruefe('DWD prüft nur Kandidaten', 0 < s.zahl.get('brightsky', 0) <= 22, s.zahl)
     pruefe('Samstag ist vorgewählt', 'Sa' in txt(s, '#tage button[aria-pressed=true]')); pruefe('beste Tour steht vorn', 'Passt' in txt(s, '.tour >> nth=0') and s.evaluate("document.querySelector('#touren').scrollLeft") == 0); pruefe('nichts ausgewählt', s.locator('.tour.wahl').count() == 0); pruefe('Stand des Wetters', txt(s, '#wetter-stand') == 'Wetter 07:20 Uhr', txt(s, '#wetter-stand'))
     s.reload(); bereit(s); pruefe('kein zweiter Abruf innerhalb einer Stunde', s.zahl['open-meteo'] == 1, s.zahl)
     s.clock.run_for(65 * 60000); s.wait_for_timeout(600); pruefe('nach einer Stunde frisches Wetter', s.zahl['open-meteo'] == 2, s.zahl)
     tag(s, 2); s.click('#filter-knopf'); s.check('#n-schnee'); n = s.locator('.tour').count(); pruefe('Filter Schnee am Sonntag', n > 5, n); s.uncheck('#n-schnee'); s.check('#n-wetter'); s.click('#f-fertig'); pruefe('Filter passendes Wetter', s.locator('.tour').count() == s.locator('.tour .u0').count() > 0); pruefe('Filterzahl', txt(s, '#filter-zahl') == '1'); s.click('#filter-knopf'); s.click('#f-leer'); s.click('#f-fertig')
-    s.click('.sport [data-sport=bike]'); s.evaluate("location.hash='#w4'"); s.wait_for_timeout(300); pruefe('ausgeblendete Tour bleibt auf der Karte, wenn sie offen ist', s.locator('.stift.wahl').count() == 1 and s.locator('.leaflet-overlay-pane path').count() >= 3); s.click('.blattkopf [aria-label=Schließen]'); pruefe('nur Mountainbike', s.locator('.tour').count() == 12, s.locator('.tour').count()); s.click('.sport [data-sport=bike]'); tag(s, 1)
+    s.click('.sport [data-sport=bike]'); s.evaluate("location.hash='#w4'"); s.wait_for_timeout(300); pruefe('ausgeblendete Tour bleibt auf der Karte, wenn sie offen ist', s.locator('.leaflet-marker-pane .parkschild').count() == 2 and s.locator('.leaflet-overlay-pane path').count() >= 3); s.click('.blattkopf [aria-label=Schließen]'); pruefe('nur Mountainbike', s.locator('.tour').count() == 12, s.locator('.tour').count()); s.click('.sport [data-sport=bike]'); tag(s, 1)
     tour(s, 'w6'); pruefe('Start rückt hinter den Regen', 'Start liegt später' in txt(s, '.plan')); pruefe('zwei Quellen einig', 'sind sich beim Regen einig' in txt(s, '#detail')); pruefe('Stundenstreifen mit Tourfenster', s.locator('.stunden .auf-tour').count() >= 4); pruefe('Warnung unter der Höhe der Tour, nicht darüber', 'Windböen' in txt(s, '#detail') and 'Schwere Sturmböen' not in txt(s, '#detail'))
     s.click('text=GPX teilen'); s.wait_for_timeout(200); g = s.evaluate('window.__geteilt'); pruefe('GPX wird als Datei geteilt', len(g) == 1 and g[0]['dateien'][0]['name'] == 'W6 Ehrbachklamm.gpx' and g[0]['dateien'][0]['typ'] == 'application/gpx+xml' and g[0]['dateien'][0]['inhalt'].count('<trkpt') > 100 and not g[0]['text'])
     s.click('text=Plan teilen'); s.wait_for_timeout(200); g = s.evaluate('window.__geteilt'); pruefe('Plan als Text', 'Ehrbachklamm' in g[-1]['text'] and 'Los um' in g[-1]['text'], g[-1]['text'])
@@ -44,11 +44,24 @@ def bedienung(b, url):
     s.evaluate("document.querySelector('#g-regen').value=70;document.querySelector('#g-regen').dispatchEvent(new Event('input'))"); s.clock.run_for(400); s.click('#mehr .dkopf [data-zu]'); tag(s, 1); pruefe('höherer Grenzwert lässt mehr Touren zu', True); pruefe('keine Fehler', not s.fehler, s.fehler); s.context.close()
     s = handy(b, url); s.click('#mehr-knopf'); s.set_input_files('#m-sicherung input[type=file]', {'name': 's.json', 'mimeType': 'application/json', 'buffer': sich['inhalt'].encode()}); s.wait_for_selector('text=3 Einträge übernommen'); s.click('#mehr .dkopf [data-zu]'); tour(s, 'w6'); pruefe('Sicherung auf neuem Gerät eingespielt', s.locator('.meine .sterne .voll').count() == 5 and txt(s, '.zaehler').endswith('/7')); pruefe('keine Fehler nach dem Einspielen', not s.fehler, s.fehler); s.context.close()
 
+def rundtouren(b, url):
+    s = handy(b, url); zahl = lambda: s.locator('.tour').count(); wahl = lambda: txt(s, '#f-rund [aria-pressed=true]'); pruefe('zeigt von Anfang an nur Rundtouren', zahl() == RUNDEN < len(TOUREN) and 'Runden' in txt(s, '#anzahl') and s.locator('.tour[data-id=W12]').count() == 0, txt(s, '#anzahl'))
+    s.click('#filter-knopf'); pruefe('Auswahl steht im Filter', wahl() == 'Nur Rundtouren'); s.click('#f-rund >> text=Alle Touren'); pruefe('Alle Touren', zahl() == len(TOUREN) and 'Touren' in txt(s, '#f-fertig') and not txt(s, '#filter-zahl').strip(), zahl()); s.click('#f-fertig'); s.reload(); bereit(s); pruefe('Auswahl bleibt nach Neustart', zahl() == len(TOUREN))
+    s.click('#filter-knopf'); s.click('#f-leer'); pruefe('Zurücksetzen führt zu den Rundtouren', zahl() == RUNDEN and wahl() == 'Nur Rundtouren'); s.fill('#suche', 'Buntsandsteinfelsen Nideggen'); s.wait_for_timeout(200); s.click('#f-fertig'); pruefe('Hinweis, wenn nur Streckentouren passen', zahl() == 0 and 'nicht wieder am Auto' in txt(s, '.leer')); s.click('.leer button'); s.wait_for_timeout(200); pruefe('und mit einem Tippen sichtbar', zahl() == 1)
+    s.click('#filter-knopf'); s.click('#f-leer'); s.click('#f-fertig'); ohne = []
+    for t in TOUREN: # das Blatt jeder Tour öffnen: Parkplatz mit Ziel für die Navigation, Schilder auf der Karte
+        s.evaluate(f"location.hash='#{t['id'].lower()}'"); bis(s, "document.querySelector('.blattkopf h2')?.textContent===" + json.dumps(t['name'])); s.wait_for_timeout(60); p = t['parken']
+        teil = s.evaluate("(e=>({text:e?.textContent||'',ziele:[...e?.querySelectorAll('a.tat')||[]].map(a=>a.href)}))([...document.querySelectorAll('#detail .teil')].find(e=>/^Parken/.test(e.textContent)))"); ziel = lambda q: f"{q['pos'][0]},{q['pos'][1]}"
+        if not (all(q['name'] in teil['text'] for q in p) and sum(ziel(p[0]) in z for z in teil['ziele']) == 2 and all(any(ziel(q) in z for z in teil['ziele']) for q in p) and s.locator('.leaflet-marker-pane .parkschild').count() == len(p)): ohne.append(t['id'])
+    pruefe('jedes Tourblatt empfiehlt einen Parkplatz', not ohne, ohne); tour(s, 'w1'); s.click('.leaflet-marker-pane .parkschild >> nth=0'); s.wait_for_selector('.parkinfo'); k = s.evaluate("document.querySelector('.parkinfo').getBoundingClientRect().toJSON()"); pruefe('Parkschild antippen', 'Parkplatz Bahnhof Altenahr' in txt(s, '.parkinfo') and k['width'] > 200 and k['height'] < 200, k)
+    s.click('text=Plan teilen'); s.wait_for_timeout(200); s.click('text=GPX teilen'); s.wait_for_timeout(200); g = s.evaluate('window.__geteilt'); pruefe('Plan nennt den Parkplatz', 'Parken: Parkplatz Bahnhof Altenahr' in g[0]['text'], g[0]['text']); q = [tuple(map(float, x)) for x in re.findall(r'<trkpt lat="([\d.]+)" lon="([\d.]+)"', g[1]['dateien'][0]['inhalt'])]; w1 = TOUREN[0]['parken'][0]['pos']; pruefe('GPX beginnt und endet am Parkplatz', all(abs(x[0] - w1[0]) < .0003 and abs(x[1] - w1[1]) < .0004 for x in (q[0], q[-1])), (q[0], q[-1], w1))
+    s.click('.blattkopf [aria-label=Schließen]'); s.wait_for_timeout(300); pruefe('Parkschilder nur im Tourblatt', s.locator('.leaflet-marker-pane .parkschild, .parkinfo').count() == 0); pruefe('Rundtouren ohne Fehler', not s.fehler, s.fehler); s.context.close()
+
 def wetterlagen(b, url):
     s = handy(b, url, widerspruch=(1,)); tour(s, 'w6'); pruefe('Widerspruch wird gezeigt', 'uneinig' in txt(s, '#detail') and 'mit Vorsicht' in txt(s, '.plan'), txt(s, '.plan')[:90]); s.context.close()
     s = handy(b, url, ohne_sonne=True); pruefe('Abruf ohne Sonnenstunden als Ausweg', s.zahl['open-meteo'] == 2 and s.locator('.tour .u0').count() > 0, s.zahl); s.context.close()
     s = handy(b, url, aus=('open-meteo',)); pruefe('DWD springt ein', 'nur vom DWD' in txt(s, '#wetter-stand') and s.locator('.tour .u0').count() > 3, txt(s, '#wetter-stand')); s.clock.run_for(1500); s.wait_for_timeout(900); pruefe('DWD-Ersatz für alle Tage', 'offen' not in txt(s, '#tage'), txt(s, '#tage')); s.click('#mehr-knopf'); pruefe('Grund steht im Blatt „Mehr“', 'zuletzt nicht erreichbar' in txt(s, '#m-wetter')); s.context.close()
-    s = handy(b, url, aus=('open-meteo', 'brightsky', 'karte')); pruefe('ohne Wetterdienste bleibt die App bedienbar', s.locator('.tour').count() == 39 and 'antwortet nicht' in txt(s, '#wetter-stand') and not s.fehler, s.fehler); s.context.close()
+    s = handy(b, url, aus=('open-meteo', 'brightsky', 'karte')); pruefe('ohne Wetterdienste bleibt die App bedienbar', s.locator('.tour').count() == RUNDEN and 'antwortet nicht' in txt(s, '#wetter-stand') and not s.fehler, s.fehler); s.context.close()
     s = handy(b, url, uhr='2027-01-02T15:30:00+01:00'); pruefe('Samstagnachmittag: Sonntag ist vorgewählt', 'So' in txt(s, '#tage button[aria-pressed=true]')); tag(s, 0); tour(s, 'w1'); pruefe('heute zu spät zum Losfahren', 'eute zu spät' in txt(s, '.plan')); s.context.close()
 
 def einrichten(b, url):
@@ -67,7 +80,7 @@ def ohne_netz(b):
     s.evaluate('navigator.serviceWorker.getRegistration().then(r=>r.update())'); s.wait_for_selector('#hinweis >> text=Neu starten', timeout=20000); pruefe('neue Fassung wird angeboten', True); s.click('#hinweis >> text=Neu starten'); s.wait_for_timeout(2500); bereit(s, None); namen = s.evaluate('caches.keys()'); pruefe('neue Fassung läuft, Fremdes und Gespeichertes bleibt', 'tf-huelle-99.0.0' in namen and f'tf-huelle-{alt}' not in namen and 'huelle-2' in namen and 'tf-unterwegs' in namen, namen)
     s.click('.blattkopf [aria-label=Schließen]') if s.locator('#detail .blatt').count() else None; s.click('#mehr-knopf'); pruefe('neue Nummer im Blatt „Mehr“', '99.0.0' in txt(s, '#m-ueber')); s.click('#mehr .dkopf [data-zu]')
     dienst.shutdown(); dienst.server_close(); s.context.unroute_all(); s.context.route(lambda u: True, lambda r: r.abort()); s.fehler.clear(); s.goto(url + '#w1'); bereit(s, None); s.wait_for_timeout(1500)
-    pruefe('startet ohne Netz', s.locator('.tour').count() == 39 and not s.fehler, s.fehler); pruefe('Wetter vom letzten Mal', s.locator('.tour .u0').count() > 0); pruefe('Karte ohne Netz', s.locator('.leaflet-tile-loaded').count() > 3); pruefe('Fotos ohne Netz', s.evaluate("[...document.querySelectorAll('.film img')].slice(0,2).every(i=>i.complete&&i.naturalWidth>0)")); s.context.close(); shutil.rmtree(ordner.parent)
+    pruefe('startet ohne Netz', s.locator('.tour').count() == RUNDEN and not s.fehler, s.fehler); pruefe('Wetter vom letzten Mal', s.locator('.tour .u0').count() > 0); pruefe('Karte ohne Netz', s.locator('.leaflet-tile-loaded').count() > 3); pruefe('Fotos ohne Netz', s.evaluate("[...document.querySelectorAll('.film img')].slice(0,2).every(i=>i.complete&&i.naturalWidth>0)")); s.context.close(); shutil.rmtree(ordner.parent)
 
 def abgleich(b, url): # zwei Geräte über einen nachgebauten GitHub-Bereich
     import base64, hashlib; lager = {}
@@ -92,6 +105,6 @@ if __name__ == '__main__':
     dienst, url = server()
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--no-sandbox']); wahl = sys.argv[1:]
-        for f in (bedienung, wetterlagen, einrichten, unterwegs, abgleich): (not wahl or f.__name__ in wahl) and f(b, url)
+        for f in (bedienung, rundtouren, wetterlagen, einrichten, unterwegs, abgleich): (not wahl or f.__name__ in wahl) and f(b, url)
         (not wahl or 'ohne_netz' in wahl) and ohne_netz(b); b.close()
     print('\nAlles in Ordnung.' if not offen else f'\n{len(offen)} Fehler: ' + ', '.join(offen)); sys.exit(bool(offen))

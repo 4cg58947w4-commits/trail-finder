@@ -1,6 +1,6 @@
 /* Trail-Finder: Karte, Liste, Filter und Tourblatt. Daten liegen in daten/, eigene Einträge in speicher.js. */
 import { zahl, km, std, uhr, grenze, iso, ausIso, plusTage, tagKurz, tagLang, zeitpunkt, uhrzeit, ascii, gross1, megabyte } from './hilfe.js';
-import { weg, laenge, hoehe, ort, naechster, aufstieg } from './strecke.js';
+import { weg, laenge, hoehe, ort, abstand, naechster, aufstieg } from './strecke.js';
 import { $, $$, h, s, icon, link, gross, ruhig, alsApp, apple, merken, hinweis, teileDatei, teileText } from './dom.js';
 import { karte, zeigeEbenen, standort, ortAus, ich } from './karte.js';
 import * as wetter from './wetter.js';
@@ -10,7 +10,7 @@ import { packen, beginnePacken, packe, entpacke, pruefePacken } from './unterweg
 import { beginneMehr, zeigeMehr, installHinweis, beginneDienst } from './mehr.js';
 
 const L = window.L, app = $('#app'), { urteil } = wetter;
-const SPERRSTAND = '29.12.2026';
+const SPERRSTAND = '29.12.2026', PARKSTAND = '01.01.2027';
 
 /* ---------- Daten ---------- */
 let T = [], FOTOS = []; const STRECKE = {}, EIGEN = {}, EIGENE_BILDER = {}, EIGENE_GPX = {};
@@ -19,10 +19,13 @@ const STUFE_ALPIN = { 5: 'Grat, Klettersteig oder Kletterstellen', 4: 'felsiger 
 const STUFE_BIKE = { 5: 'sehr schwer, S3 und mehr', 4: 'schwer, S2, ruppig oder mit Sprüngen', 3: 'mittel, technische Stellen', 2: 'leicht bis mittel, eher Flow', 1: 'leicht' };
 const strecke = t => EIGENE_GPX[t.id] || STRECKE[t.track];
 const fotos = t => [...FOTOS.filter(f => f.z[t.id]).sort((a, b) => a.z[t.id] - b.z[t.id]), ...(EIGENE_BILDER[t.id] || [])];
+// wie die Tour läuft. Alles außer „strecke“ endet wieder am Auto
+const ROUTE = { runde: 'Runde', hinzurueck: 'hin und zurück', park: 'Trailpark' }, rundtour = t => t.route !== 'strecke';
+const auto = t => t.parken[0].pos, amAuto = t => { const p = strecke(t) && weg(strecke(t)).p; return p ? [p[0], p.at(-1)].map(q => abstand(q, auto(t)) < 60) : []; }; // beginnt, endet der Track am Parkplatz?
 const fotoSrc = (f, klein) => f.eigen ? f.url : 'foto/' + (klein ? 'klein/' : '') + f.f;
 
 /* ---------- Zustand ---------- */
-const LEER = { reise: 'alle', fahrt: 240, zeit: 16, laenge: [], stufe: 1, merk: [], wetter: false, schnee: false, saison: false, gpx: false, fav: false, neu: false, gepackt: false, suche: '' };
+const LEER = { rund: true, reise: 'alle', fahrt: 240, zeit: 16, laenge: [], stufe: 1, merk: [], wetter: false, schnee: false, saison: false, gpx: false, fav: false, neu: false, gepackt: false, suche: '' };
 const Z = { sport: ['wandern', 'trail', 'bike'], ...structuredClone(LEER), sort: 'best', tag: '', wahl: '', detail: false, liste: false, nurKarte: false };
 let liste = [], TAGE = [];
 const merkeZustand = () => merken.schreib('zustand', Object.fromEntries(['sport', 'sort', 'liste', ...Object.keys(LEER).filter(k => k !== 'suche')].map(k => [k, Z[k]])));
@@ -35,8 +38,8 @@ const mitSchnee = u => !!u.w && (u.w.sh >= 1 || u.w.art === 'schnee' && u.w.cm >
 const LAENGE = { kurz: ['bis 8 km', 0, 8], mittel: ['8 bis 16 km', 8, 16], lang: ['über 16 km', 16, 999] };
 const REISE = { alle: 'Alle', tag: 'Tagestour', nacht: 'Mit Übernachtung' };
 const NUR = { wetter: 'passendem Wetter am gewählten Tag', schnee: 'Schnee am gewählten Tag', saison: 'offener Saison an diesem Tag', gpx: 'GPX-Track in der App', fav: 'Favoriten-Herz', neu: 'noch keinem Tourdatum', gepackt: 'Karte für unterwegs' };
-function passt(t, ohneTag) {
-  if (!Z.sport.includes(t.sport)) return false;
+function passt(t, ohneTag, auchStrecken) {
+  if (!Z.sport.includes(t.sport) || Z.rund && !auchStrecken && !rundtour(t)) return false;
   if (Z.reise === 'tag' && !t.tagestour || Z.reise === 'nacht' && t.tagestour) return false;
   if (t.fahrtMin > Z.fahrt || (Z.zeit < 16 && t.gesamt > Z.zeit * 60) || t.stufe < Z.stufe) return false;
   if (Z.laenge.length && !Z.laenge.some(l => t.km != null && t.km >= LAENGE[l][1] && t.km < LAENGE[l][2])) return false;
@@ -45,7 +48,7 @@ function passt(t, ohneTag) {
   if (Z.saison && !t.monate.includes(ausIso(Z.tag).getMonth() + 1)) return false;
   if (!ohneTag && (Z.wetter && urteil(t, Z.tag).n !== 0 || Z.schnee && !mitSchnee(urteil(t, Z.tag)))) return false;
   const q = Z.suche.trim().toLowerCase();
-  return !q || [t.name, t.gebiet, t.region, t.startort, t.kurz, ...t.merkmale].join(' ').toLowerCase().includes(q);
+  return !q || [t.name, t.gebiet, t.region, t.startort, t.kurz, ...t.merkmale, ...t.parken.map(p => p.name)].join(' ').toLowerCase().includes(q);
 }
 // eigene Sterne zählen direkt, Portalnoten mit wenigen Stimmen werden zur Mitte gezogen
 const rangNote = t => { const e = EIGEN[t.id]?.sterne, n = t.note, z = n && (n[1] || 6); return e ? e + 1 : n ? (n[0] * z + 4.3 * 15) / (z + 15) : 0; };
@@ -64,7 +67,7 @@ const linien = L.layerGroup().addTo(karte), stifte = L.layerGroup().addTo(karte)
 function rand() { // freie Fläche der Karte, die nicht verdeckt ist
   if (gross.matches) return { paddingTopLeft: [46, 40], paddingBottomRight: [70, 46] };
   const b = $('#karte').clientHeight;
-  if (Z.detail) return { paddingTopLeft: [34, 34], paddingBottomRight: [56, (Z.nurKarte ? $('.blattkopf')?.offsetHeight || 90 : b * .58) + 20] };
+  if (Z.detail) return { paddingTopLeft: [34, 34], paddingBottomRight: [84, (Z.nurKarte ? $('.blattkopf')?.offsetHeight || 90 : b * .58) + 20] };
   return { paddingTopLeft: [30, $('#oben').offsetHeight + 24], paddingBottomRight: [64, $('#unten').offsetHeight + 24] };
 }
 const bewegen = { animate: !ruhig, duration: .6 };
@@ -72,7 +75,7 @@ function grenzen(l) { const b = L.latLngBounds(l.map(t => t.start)); l.forEach(t
 function zeigeAlle(l = liste, anim = true) { if (l.length) karte.fitBounds(grenzen(l), { ...rand(), maxZoom: 13, ...bewegen, animate: anim && !ruhig }); }
 function zurTour(t, anim = true) {
   const st = strecke(t), r = { ...rand(), maxZoom: 15.5, ...bewegen, animate: anim && !ruhig };
-  if (st) karte.fitBounds(L.latLngBounds(weg(st).p), r); else karte.fitBounds(L.latLng(t.start).toBounds(5000), r);
+  if (st) karte.fitBounds(L.latLngBounds([...weg(st).p, auto(t)]), r); else karte.fitBounds(L.latLng(t.start).toBounds(2500), r);
 }
 // die geöffnete Tour bleibt auf der Karte, auch wenn der Filter sie ausblendet
 const aufKarte = () => { const t = Z.detail && T.find(x => x.id === Z.wahl); return t && !liste.includes(t) ? [...liste, t] : liste; };
@@ -102,6 +105,10 @@ function haufen(l) {
     else L.popup({ offset: [0, -14], minWidth: 210, maxWidth: 290, autoPanPaddingTopLeft: [10, 140], autoPanPaddingBottomRight: [10, 200] }).setLatLng(ll).setContent(h('div', {}, l.map(t => h('button', { type: 'button', class: 'auswahl', css: `--f:var(--${t.sport})`, onclick() { karte.closePopup(); waehle(t.id, 'karte'); } }, h('em', {}, icon(t.sport)), t.name)))).openOn(karte);
   });
 }
+function parkschild(q, i) { // der empfohlene Parkplatz groß, Ausweichplätze klein
+  const n = i ? 24 : 34; return L.marker(q.pos, { icon: L.divIcon({ html: h('span', { class: 'parkschild' + (i ? ' zweit' : '') }, 'P'), className: '', iconSize: [n, n], iconAnchor: [n / 2, n / 2] }), zIndexOffset: 2500 - i, title: q.name, alt: q.name, keyboard: true }).on('click', () =>
+    L.popup({ offset: [0, -10], minWidth: 210, maxWidth: 270, autoPanPaddingTopLeft: [10, 20], autoPanPaddingBottomRight: rand().paddingBottomRight }).setLatLng(q.pos).setContent(h('div', { class: 'parkinfo' }, h('b', {}, q.name), h('span', {}, [parkpreis(q), q.info].filter(Boolean).join(', ')), navi(q, 'Hinfahren'))).openOn(karte));
+}
 function zeichneStifte() {
   stifte.clearLayers(); const z = karte.getZoom(), nah = z < 9 ? 36 : 32, gr = [], alle = aufKarte(), wahl = alle.find(t => t.id === Z.wahl);
   for (const t of [...alle].sort((a, b) => a.id < b.id ? -1 : 1)) {
@@ -109,13 +116,15 @@ function zeichneStifte() {
     if (g) { g.l.push(t); g.x += (p.x - g.x) / g.l.length; g.y += (p.y - g.y) / g.l.length; } else gr.push({ x: p.x, y: p.y, l: [t] });
   }
   const belegt = gr.map(g => [g.x - 20, g.y - 20, g.x + 20, g.y + 20]);
-  if (wahl) { const p = karte.project(wahl.start, z); belegt.push([p.x - 26, p.y - 26, p.x + 40 + wahl.name.length * 7.6, p.y + 26]); }
+  const stiftDa = wahl && (!Z.detail || !strecke(wahl) && abstand(wahl.start, auto(wahl)) > 150); // im Tourblatt steht das Parkschild am Start
+  if (stiftDa) { const p = karte.project(wahl.start, z); belegt.push([p.x - 26, p.y - 26, p.x + 40 + wahl.name.length * 7.6, p.y + 26]); }
   for (const g of gr) {
     if (g.l.length > 1) { haufen(g.l).addTo(stifte); continue; }
     const t = g.l[0], f = [g.x + 21, g.y - 9, g.x + 42 + t.name.length * 6.7, g.y + 9], frei = z >= 8.75 && (!Z.detail || gross.matches) && !belegt.some(b => b[0] < f[2] && b[2] > f[0] && b[1] < f[3] && b[3] > f[1]);
     if (frei) belegt.push(f); stift(t, false, frei).addTo(stifte);
   }
-  if (wahl) stift(wahl, true, !Z.detail || gross.matches).addTo(stifte);
+  if (stiftDa) stift(wahl, true, !Z.detail || gross.matches).addTo(stifte);
+  if (wahl && Z.detail) wahl.parken.forEach((q, i) => parkschild(q, i).addTo(stifte));
 }
 L.marker([51.179, 7.189], { icon: L.divIcon({ html: h('span', { class: 'zuhause' }, icon('haus')), className: '', iconSize: [30, 30], iconAnchor: [15, 15] }), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(karte);
 karte.on('zoomend', zeichneStifte);
@@ -126,9 +135,9 @@ let zuletztM = null;
 function zeichneLage() {
   const k = $('#standort'), l = $('#lage'); k.setAttribute('aria-pressed', String(ich.an)); k.classList.toggle('folgt', ich.folgen); l.hidden = !ich.an || !Z.detail;
   if (l.hidden) return; const t = D?.t, st = t && strecke(t); if (!ich.ll) { l.textContent = 'Standort wird gesucht …'; return; }
-  if (!st) { l.textContent = `${zahl(karte.distance(ich.ll, t.start) / 1000, 1)} km Luftlinie bis zum Start`; return; }
+  if (!st) { l.textContent = `${zahl(karte.distance(ich.ll, auto(t)) / 1000, 1)} km Luftlinie bis zum Parkplatz`; return; }
   const n = naechster(st, ich.ll, zuletztM), L0 = laenge(st);
-  if (n.ab > Math.max(150, ich.genau * 1.5)) { const d = karte.distance(ich.ll, t.start); l.textContent = n.ab < 1500 ? `${zahl(n.ab, 0)} m neben der Strecke` : `${zahl(d / 1000, 1)} km Luftlinie bis zum Start`; zuletztM = null; return; }
+  if (n.ab > Math.max(150, ich.genau * 1.5)) { const d = karte.distance(ich.ll, auto(t)); l.textContent = n.ab < 1500 ? `${zahl(n.ab, 0)} m neben der Strecke` : `${zahl(d / 1000, 1)} km Luftlinie bis zum Parkplatz`; zuletztM = null; return; }
   zuletztM = n.m; const auf = aufstieg(st, n.m); l.textContent = `km ${zahl(n.m / 1000, 1)} von ${zahl(L0 / 1000, 1)}, noch ${zahl((L0 - n.m) / 1000, 1)} km${auf == null ? '' : ` und rund ${zahl(Math.round(auf / 10) * 10)} Hm`}`;
 }
 $('#standort').addEventListener('click', () => standort(zeichneLage, t => hinweis(t)));
@@ -175,14 +184,19 @@ function zeichneStand() { // die Zeile unter den Tagen: wie frisch ist das Wette
   const text = st.laedt ? (zeit ? `Wetter von ${zeit} wird aufgefrischt` : 'Wetter wird geladen') : nurDwd ? `Wetter nur vom DWD, ${zeitpunkt(st.dwd)}` : st.fehler || !zeit ? `${ohne ? 'Ohne Netz' : 'Wetterdienst antwortet nicht'}${zeit ? ', Stand ' + zeit : ''}` : `Wetter ${zeit}`;
   k.replaceChildren(icon('neu'), h('span', {}, text));
 }
+const anzahl = kurz => { const [ein, viele] = !Z.rund ? ['Tour', 'Touren'] : kurz ? ['Runde', 'Runden'] : ['Rundtour', 'Rundtouren']; return `${liste.length} ${liste.length === 1 ? ein : viele}`; };
 // mitReihe=false lässt die Reihenfolge der Liste stehen, damit beim Blättern nichts springt
 function zeichne(mitReihe = true) {
   zeichneTage(); const neu = T.filter(t => passt(t)); liste = mitReihe || !liste.length ? neu.sort(REIHE[Z.sort]) : [...liste.filter(t => neu.includes(t)), ...neu.filter(t => !liste.includes(t))];
   if (Z.wahl && !liste.some(t => t.id === Z.wahl) && !Z.detail) Z.wahl = '';
   liste.forEach(frischeKarte); const u = $('#touren'), el = liste.map(t => t.el);
-  if (!el.length) el.push(h('div', { class: 'leer' }, h('p', {}, Z.wetter || Z.schnee ? `Am ${tagLang(Z.tag)} passt keine Tour zu diesen Filtern.` : 'Keine Tour passt zu diesen Filtern.'), h('button', { type: 'button', class: 'marke', onclick() { Object.assign(Z, structuredClone(LEER), { sport: Object.keys(SPORT) }); alles(); zeigeAlle(); } }, 'Filter zurücksetzen')));
+  if (!el.length) {
+    const auch = Z.rund && T.some(t => passt(t, false, true)); // nur die Auswahl „Nur Rundtouren“ blendet sie aus
+    el.push(h('div', { class: 'leer' }, h('p', {}, auch ? 'Hierzu gibt es nur Touren, die nicht wieder am Auto enden.' : Z.wetter || Z.schnee ? `Am ${tagLang(Z.tag)} passt keine Tour zu diesen Filtern.` : 'Keine Tour passt zu diesen Filtern.'),
+      h('button', { type: 'button', class: 'marke', onclick() { if (auch) Z.rund = false; else Object.assign(Z, structuredClone(LEER), { sport: Object.keys(SPORT) }); alles(); zeigeAlle(); } }, auch ? 'Alle Touren zeigen' : 'Filter zurücksetzen')));
+  }
   if (el.length !== u.children.length || el.some((e, i) => u.children[i] !== e)) { const x = u.scrollLeft, y = u.scrollTop; u.replaceChildren(...el); if (!mitReihe) u.scrollTo(x, y); else if (!Z.wahl) u.scrollTo(0, 0); }
-  $('#anzahl').textContent = liste.length + (liste.length === 1 ? ' Tour' : ' Touren'); $('#filter-zahl').textContent = filterZahl() || '';
+  $('#anzahl').textContent = anzahl(true); $('#filter-zahl').textContent = filterZahl() || '';
   $$('.sport button').forEach(b => b.setAttribute('aria-pressed', String(Z.sport.includes(b.dataset.sport)))); $('#sortierung').value = Z.sort;
   zeichneLinien(); zeichneStifte(); zeichneStand(); merkeZustand();
 }
@@ -213,14 +227,14 @@ function setzeListe(an) {
 let D = null, vorher = null;
 function oeffne(id, anim = true) {
   const t = T.find(x => x.id === id); if (!t) return; if (!Z.detail) vorher = [karte.getCenter(), karte.getZoom()];
-  Z.wahl = id; Z.detail = true; Z.nurKarte = false; zuletztM = null; app.classList.add('im-detail'); app.classList.remove('nur-karte');
+  Z.wahl = id; Z.detail = true; Z.nurKarte = false; zuletztM = null; karte.closePopup(); app.classList.add('im-detail'); app.classList.remove('nur-karte');
   const d = $('#detail'); d.replaceChildren(h('div', { class: 'luft' }), baueDetail(t)); d.hidden = false; d.scrollTop = 0; zeichneTagteil(); zeichneEigenes(); zeichneLage();
   if (location.hash.slice(1) !== id.toLowerCase()) location.replace('#' + id.toLowerCase());
   if (!liste.includes(t)) zeichne(); else markiere();
   requestAnimationFrame(() => zurTour(t, anim)); $('.blattkopf h2').focus({ preventScroll: true }); wetter.ganzeWoche(t); wetter.holeWarnungen(t);
 }
 function schliesse() {
-  if (!Z.detail) return; const t = T.find(x => x.id === Z.wahl); Z.detail = Z.nurKarte = false; D = null; app.classList.remove('im-detail', 'nur-karte'); $('#detail').hidden = true; $('#detail').replaceChildren(); zeigerWeg(); zeichneLage();
+  if (!Z.detail) return; const t = T.find(x => x.id === Z.wahl); Z.detail = Z.nurKarte = false; D = null; karte.closePopup(); app.classList.remove('im-detail', 'nur-karte'); $('#detail').hidden = true; $('#detail').replaceChildren(); zeigerWeg(); zeichneLage();
   if (location.hash.length > 1) location.replace('#karte'); zeichne(false); if (t?.el.isConnected) zurKarte(t, false); if (vorher) { karte.flyTo?.(vorher[0], vorher[1], bewegen); vorher = null; }
 }
 function grosseKarte(an) { // das Blatt klappt bis auf den Kopf zu
@@ -246,6 +260,21 @@ function statusTeil(t) {
   const [art, txt, wer, nr] = t.status || [], [ic, kopf, kl] = STATUS[art] || ['info', 'Keine Sperrung bekannt', 'ux'];
   return h('div', { class: 'hinweis ' + kl }, icon(ic), h('div', {}, h('b', {}, kopf), txt || 'Vor der Tour kurz auf der Tourenseite nachsehen.', wer && h('span', {}, ' Auskunft: ', wer, nr ? ', ' : '.', nr && tel(nr)), ' ', h('span', { css: 'color:var(--matt)' }, `Stand ${SPERRSTAND}.`)));
 }
+/* ---------- Parken ---------- */
+const parkpreis = q => gross1(q.preis || 'Gebühr nicht angegeben');
+const navi = (q, text, google) => h('a', { class: 'tat', ...google ? { href: `https://www.google.com/maps/dir/?api=1&destination=${q.pos}&travelmode=driving`, target: '_blank', rel: 'noopener' } : apple ? { href: `maps://?daddr=${q.pos}&dirflg=d` } : { href: `https://maps.apple.com/?daddr=${q.pos}&dirflg=d`, target: '_blank', rel: 'noopener' } }, icon('navi'), text);
+function parklage(t, q) { // wie der Parkplatz zur Strecke liegt, Entfernungen als Luftlinie
+  const st = strecke(t), m = x => x < 950 ? `${Math.round(x / 50) * 50 || 50} m` : `${zahl(x / 1000, 1)} km`, [an, ab] = q === t.parken[0] ? amAuto(t) : [];
+  if (an) return ab ? 'Hier beginnt und endet die Runde.' : `Hier geht es los${t.zurueck ? ', zurück kommt ihr ' + t.zurueck : ''}.`;
+  if (!st) { const d = abstand(q.pos, t.start); return d < 120 ? 'Direkt am Start.' : `Bis zum Start rund ${m(d)} Luftlinie.`; }
+  const n = naechster(st, q.pos), bei = t.route === 'park' ? '' : ` bei km ${zahl(n.m / 1000, 1)}`; return n.ab < 60 ? `Liegt an der Strecke${bei}.` : `Bis zur Strecke${bei} rund ${m(n.ab)} Luftlinie.`;
+}
+function parkTeil(t) {
+  const [p, ...mehr] = t.parken, platz = (q, kl) => h('div', { class: 'parkplatz' }, h('span', { class: 'parkschild' + kl, 'aria-hidden': 'true' }, 'P'), h('div', {}, h('b', {}, q.name), h('em', {}, parkpreis(q)), (q.info ? gross1(q.info) + '. ' : '') + parklage(t, q)));
+  return teil('Parken und Anfahrt', null, platz(p, ''), h('div', { class: 'taten' }, navi(p, 'Apple Karten'), navi(p, 'Google Maps', true)),
+    mehr.length > 0 && h('div', { class: 'ausweichen' }, h('h4', {}, 'Falls voll'), mehr.map(q => h('div', {}, platz(q, ' zweit'), navi(q, 'Hinfahren')))),
+    h('p', { class: 'klein' }, 'Parkplatz laut ', link('OpenStreetMap', 'https://www.openstreetmap.org/' + p.osm), `, Stand ${PARKSTAND}. Gebühren vor Ort prüfen.`));
+}
 function baueDetail(t) {
   const st = strecke(t), bike = t.sport === 'bike', hs = st?.h?.length ? [Math.min(...st.h), Math.max(...st.h)] : null;
   const fav = h('button', { type: 'button', class: 'rund', 'aria-label': 'Favorit', 'aria-pressed': String(!!EIGEN[t.id]?.fav), onclick() { eintragen(t.id, { fav: !EIGEN[t.id]?.fav }); fav.setAttribute('aria-pressed', String(EIGEN[t.id].fav)); frischeKarte(t); } }, icon('herz'));
@@ -258,20 +287,17 @@ function baueDetail(t) {
     h('section', { class: 'teil' }, h('p', { class: 'kurz' }, t.kurz),
       h('dl', { class: 'zahlen' },
         wert('auto', 'Fahrt', std(t.fahrtMin) + ' h', km(t.fahrtKm) + ' einfach'),
-        t.km != null && wert('weg', 'Strecke', km(t.km), st ? (st.rund ? 'Runde' : 'Streckentour') : null),
+        t.km != null && wert('weg', 'Strecke', km(t.km), ROUTE[t.route] || 'zurück ' + t.zurueck),
         t.hm != null && wert('hoch', t.merkmale.includes('Lift') ? 'Je Abfahrt' : 'Aufstieg', zahl(t.hm) + ' m', hs && !bike ? `${hs[0]} bis ${hs[1]} m` : null),
         wert('uhr', bike && t.dauerArt === 'frei' ? 'Vor Ort' : 'Dauer', std(t.dauer) + ' h', t.dauerArt === 'frei' ? 'nach Lust' : t.dauerArt || 'laut Tour'),
         wert('haus', 'Von Tür zu Tür', std(t.gesamt) + ' h', t.tagestour ? `mit ${t.pause} min Pause` : 'besser mit Übernachtung'),
         t.note ? wert('stern', 'Bewertung', zahl(t.note[0], 1), t.note[2]) : EIGEN[t.id]?.sterne ? wert('stern', 'Bewertung', zahl(EIGEN[t.id].sterne, 1), 'eure') : null),
       h('p', { class: 'stufe' }, gipfel(t.stufe), h('span', {}, `${bike ? 'Technik' : 'Alpin'} ${t.stufe} von 5: ${(bike ? STUFE_BIKE : STUFE_ALPIN)[t.stufe]}`))),
-    D.plan, D.woche,
+    D.plan, parkTeil(t), D.woche,
     st && hs && teil('Höhenprofil', 'Finger darüber ziehen, der Punkt wandert auf der Karte mit', profil(t, st)),
     teil('Charakter', null, h('div', { class: 'chips' }, t.merkmale.map(m => h('span', {}, m))),
-      h('dl', { class: 'angaben' }, zeile('Technik', t.technik), zeile('Start', t.startort), zeile('Saison', gross1(t.wann)), zeile('Mit Kind', t.kind), bike && zeile('E-Bike', t.ebike || 'keine Angabe'), zeile('Variante', t.mehr), t.einkehr && zeile('Einkehr', [t.einkehr[0] + ', ', tel(t.einkehr[1])]))),
+      h('dl', { class: 'angaben' }, zeile('Technik', t.technik), !amAuto(t)[0] && zeile('Start', t.startort), zeile('Saison', gross1(t.wann)), zeile('Mit Kind', t.kind), bike && zeile('E-Bike', t.ebike || 'keine Angabe'), zeile('Variante', t.mehr), t.einkehr && zeile('Einkehr', [t.einkehr[0] + ', ', tel(t.einkehr[1])]))),
     teil('Sperrungen', null, statusTeil(t)),
-    teil('Anfahrt', null, h('div', { class: 'taten' },
-      h('a', { class: 'tat', ...apple ? { href: `maps://?daddr=${t.start}&dirflg=d` } : { href: `https://maps.apple.com/?daddr=${t.start}&dirflg=d`, target: '_blank', rel: 'noopener' } }, icon('navi'), 'Apple Karten'),
-      h('a', { class: 'tat', target: '_blank', rel: 'noopener', href: `https://www.google.com/maps/dir/?api=1&destination=${t.start}&travelmode=driving` }, icon('navi'), 'Google Maps'))),
     teil('GPX und Karte für unterwegs', null, D.gpx),
     teil('Bewertung', null, t.note ? h('p', { class: 'note' }, h('b', {}, zahl(t.note[0], 1)), h('span', {}, h('span', { class: 'sterne' }, [1, 2, 3, 4, 5].map(i => icon('stern', i <= Math.round(t.note[0]) ? 'voll' : ''))), h('br'), t.note[4] === 'Redaktionstest' ? 'von 5 im Test von ' : t.note[1] ? zahl(t.note[1]) + (t.note[1] === 1 ? ' Bewertung bei ' : ' Bewertungen bei ') : 'bei ', t.note[3] ? link(t.note[2], t.note[3]) : t.note[2], t.note[4] && t.note[4] !== 'Redaktionstest' ? ', ' + t.note[4] : '')) : h('p', { css: 'color:var(--matt)' }, 'Noch keine Portalbewertung eingetragen. Vergebt hier eure eigene.'), D.eigen),
     teil('Mehr zur Tour', null, h('div', { class: 'verweise' }, t.links.map(([a, b]) => h('a', { href: b, target: '_blank', rel: 'noopener' }, icon('extern'), a)))));
@@ -284,7 +310,7 @@ function spanne(a, b) { // „Sa 9 bis 20 Uhr“
 }
 function planText(t, u) {
   const p = u.plan, w = u.w; return [`${tagLang(Z.tag)}: ${t.name} (${t.gebiet})`, `Los um ${uhr(p.los)}, Start ${uhr(p.start)}, am Auto ${uhr(p.auto)}, zu Hause ${uhr(p.daheim)}`,
-    [t.km != null && km(t.km), t.hm != null && zahl(t.hm) + ' Hm', `${t.sport === 'bike' ? 'Technik' : 'alpin'} ${t.stufe} von 5`].filter(Boolean).join(', '), w && `Wetter auf Tour: ${wetter.grad(w)}, ${wetter.risiko(w)}, Böen bis ${w.b} km/h${w.sh >= 1 ? `, ${zahl(w.sh)} cm Schnee` : ''}`, `Start: ${t.startort}, https://maps.apple.com/?daddr=${t.start}`].filter(Boolean).join('\n');
+    [t.km != null && km(t.km), t.hm != null && zahl(t.hm) + ' Hm', `${t.sport === 'bike' ? 'Technik' : 'alpin'} ${t.stufe} von 5`].filter(Boolean).join(', '), w && `Wetter auf Tour: ${wetter.grad(w)}, ${wetter.risiko(w)}, Böen bis ${w.b} km/h${w.sh >= 1 ? `, ${zahl(w.sh)} cm Schnee` : ''}`, `Parken: ${t.parken[0].name} (${t.parken[0].preis || 'Gebühr nicht angegeben'}), https://maps.apple.com/?daddr=${auto(t)}`].filter(Boolean).join('\n');
 }
 function zeichneTagteil() {
   if (!D) return; const { t } = D, u = urteil(t, Z.tag), w = u.w, p = u.plan, kl = u.n == null ? 'ux' : 'u' + u.n, schritt = (ic, z, txt) => h('li', {}, h('em', {}, icon(ic)), h('b', {}, z), txt);
@@ -336,7 +362,7 @@ const GPXART = 'application/gpx+xml', packt = {}; // packt: laufende Speicherung
 function zeichneGpx() {
   if (!D) return; const { t } = D, st = strecke(t), eig = EIGENE_GPX[t.id], m = D.meldung ??= h('p', { class: 'meldung', role: 'status' });
   const sag = x => m.textContent = x, datei = h('input', { type: 'file', accept: '.gpx,application/gpx+xml', id: 'gpx-datei', 'aria-label': 'Eigene GPX-Datei wählen', async onchange() { const f = datei.files[0]; if (!f) return; sag('Datei wird gelesen …'); try { await gpxSichern(t.id, await gpxLesen(f)); oeffne(t.id); } catch (e) { sag(e.message || 'Die Datei ließ sich nicht lesen.'); } datei.value = ''; } });
-  const herkunft = eig ? `Eure Datei „${eig.name}“, ${km(eig.km)}.` : st ? (t.gpxText || `Der Track ist ${km(Math.round(st.km * 10) / 10)} lang.`) + (st.art === 'osm' ? ' Verlauf aus OpenStreetMap, nicht abgelaufen.' : ' Entlang der beschriebenen Wegpunkte nachgebaut, nicht abgelaufen.') : (t.gpxText || 'Für diese Tour liegt noch kein Track in der App. Das GPX gibt es meist auf der Tourenseite unten. Danach hier hinzufügen, dann liegt die Strecke auch auf der Karte.');
+  const amP = amAuto(t).filter(Boolean).length, herkunft = eig ? `Eure Datei „${eig.name}“, ${km(eig.km)}.` : st ? [`Der Track ist ${km(Math.round(st.km * 10) / 10)} lang${['', ' und beginnt am Parkplatz', ', beginnt und endet am Parkplatz'][amP]}.`, t.gpxText, st.art === 'osm' ? 'Verlauf aus OpenStreetMap, nicht abgelaufen.' : 'Entlang der beschriebenen Wegpunkte nachgebaut, nicht abgelaufen.'].filter(Boolean).join(' ') : (t.gpxText || 'Für diese Tour liegt noch kein Track in der App. Das GPX gibt es meist auf der Tourenseite unten. Danach hier hinzufügen, dann liegt die Strecke auch auf der Karte.');
   const teilen = async () => { const r = await teileDatei(new Blob([gpxDatei(t, st)], { type: GPXART }), gpxName(t)); sag({ geteilt: '', abgebrochen: '', geladen: 'Die GPX-Datei liegt bei den Downloads.', fehler: 'Teilen hat nicht geklappt. Nehmt den Weg über Safari.' }[r]); };
   const safari = st && !eig && alsApp && apple && h('a', { class: 'leise', href: new URL(gpxAdresse(t), document.baseURI).href.replace(/^https:/, 'x-safari-https:') }, 'Oder über Safari laden');
   const p = packen[t.id], laeuft = packt[t.id] != null, text = f => `Wird gespeichert, ${Math.round(f * 100)} %`;
@@ -414,13 +440,14 @@ const knopfreihe = (ziel, l, an, tu) => $(ziel).replaceChildren(...l.map(([k, in
 const dreh = (l, k) => l.includes(k) ? l.filter(x => x !== k) : [...l, k];
 const FOLGE = ['Klettersteig', 'Grat', 'Kletterstellen', 'Leitern', 'Seile', 'Klamm', 'Blockwerk', 'Felsen', 'Gipfel', 'Höhle', 'Wasser', 'Aussicht', 'Burg', 'Singletrail', 'Wurzeln', 'Steinfelder', 'Sprünge', 'Drops', 'Flow', 'Lift', 'Höhenmeter', 'Rennen'];
 function zeichneFilter() {
+  knopfreihe('#f-rund', [[true, 'Nur Rundtouren'], [false, 'Alle Touren']], k => Z.rund === k, k => Z.rund = k);
   knopfreihe('#f-reise', Object.entries(REISE), k => Z.reise === k, k => Z.reise = k);
   knopfreihe('#f-laenge', Object.entries(LAENGE).map(([k, v]) => [k, v[0]]), k => Z.laenge.includes(k), k => Z.laenge = dreh(Z.laenge, k));
   knopfreihe('#f-stufe', [1, 2, 3, 4, 5].map(n => [n, n === 1 ? 'egal' : [gipfel(n)]]), k => Z.stufe === k, k => Z.stufe = k);
   const alle = {}; T.filter(t => Z.sport.includes(t.sport)).forEach(t => t.merkmale.forEach(m => alle[m] = (alle[m] || 0) + 1)); knopfreihe('#f-merk', FOLGE.filter(m => alle[m] || Z.merk.includes(m)).map(m => [m, m]), k => Z.merk.includes(k), k => Z.merk = dreh(Z.merk, k));
   $('#f-fahrt').value = Z.fahrt; $('#o-fahrt').textContent = Z.fahrt >= 240 ? 'egal' : std(Z.fahrt) + ' h'; $('#f-zeit').value = Z.zeit; $('#o-zeit').textContent = Z.zeit >= 16 ? 'egal' : Z.zeit + ' h'; if (document.activeElement !== $('#suche')) $('#suche').value = Z.suche;
   const f = $('#f-schalter'); if (!$('.schalter', f)) f.append(...Object.entries(NUR).map(([k, v]) => h('label', { class: 'schalter' }, gross1(v), h('input', { type: 'checkbox', id: 'n-' + k, onchange(e) { Z[k] = e.target.checked; alles(); } })))); Object.keys(NUR).forEach(k => $('#n-' + k).checked = Z[k]);
-  $('#f-fertig').textContent = liste.length === 1 ? '1 Tour zeigen' : liste.length + ' Touren zeigen';
+  $('#f-fertig').textContent = anzahl() + ' zeigen';
 }
 $('#f-fahrt').addEventListener('input', e => { Z.fahrt = +e.target.value; alles(); });
 $('#f-zeit').addEventListener('input', e => { Z.zeit = +e.target.value; alles(); });

@@ -79,6 +79,17 @@ test('Touren sind vollständig', () => {
   for (const t of T) { for (const k of ['name', 'gebiet', 'kurz', 'technik', 'startort', 'regel', 'wann']) assert.ok(t[k], `${t.id}: ${k}`); assert.ok(ORTE[t.dwd], t.id); assert.ok(['trocken', 'eis', 'grat', 'gipfel', 'normal'].includes(t.regel)); assert.ok(t.start[0] > 47 && t.start[0] < 53 && t.start[1] > 4 && t.start[1] < 12); assert.ok(t.stufe >= 1 && t.stufe <= 5); if (t.track) assert.ok(S[t.track], t.id); for (const [, u] of t.links) assert.match(u, /^https:\/\//); }
   for (const f of FOTOS) { assert.ok(existsSync(new URL('../foto/' + f.f, import.meta.url)) && existsSync(new URL('../foto/klein/' + f.f, import.meta.url)), f.f); assert.ok(f.a && f.l && f.u); }
 });
+test('Jede Tour nennt Routenart und mindestens einen Parkplatz', () => { // Pflicht für jede neue Strecke, siehe README
+  for (const t of T) {
+    assert.ok(['runde', 'hinzurueck', 'park', 'strecke'].includes(t.route), `${t.id}: route`); assert.equal(t.route === 'strecke', !!t.zurueck, `${t.id}: zurueck gehört genau zu „strecke“`);
+    assert.ok(t.parken?.length >= 1, `${t.id}: Parkplatz fehlt`);
+    for (const p of t.parken) { assert.ok(p.name && typeof p.preis === 'string', `${t.id}: Name und Gebühr`); assert.match(p.osm, /^(way|node|relation)\/\d+$/, t.id); assert.ok(g.abstand(p.pos, t.start) < 12000, `${t.id}: ${p.name} liegt zu weit weg`); }
+    assert.ok(g.abstand(t.parken[0].pos, t.start) < 1500, `${t.id}: empfohlener Parkplatz ${Math.round(g.abstand(t.parken[0].pos, t.start))} m vom Start`);
+  }
+});
+test('Runden beginnen und enden mit dem Track am empfohlenen Parkplatz', () => {
+  for (const t of T) { const s = S[t.track]; if (!s || t.route === 'park') continue; const p = g.weg(s).p, auto = t.parken[0].pos; assert.ok(g.abstand(p[0], auto) < 30, `${t.id}: Anfang`); assert.equal(g.abstand(p.at(-1), auto) < 30, t.route !== 'strecke', `${t.id}: Ende`); assert.equal(!!s.rund, t.route !== 'strecke', `${t.id}: rund`); }
+});
 test('Zusammenführen: der jüngere Eintrag gewinnt, Gelöschtes bleibt weg', () => {
   const a = { eintraege: { W1: { sterne: 5, stand: '2027-01-02T10' }, W2: { sterne: 1, stand: '2027-01-01T10' } }, bilder: { b1: { tour: 'W1', zeit: '2027-01-01T09' } }, geloescht: { 'gpx/W3': '2027-01-03T10' } }, b = { eintraege: { W1: { sterne: 3, stand: '2027-01-01T10' }, W2: { sterne: 4, stand: '2027-01-02T10' } }, gpx: { W3: { linie: 'x', stand: '2027-01-02T10' }, W4: { linie: 'y', stand: '2027-01-02T10' } } };
   const r = fuehreZusammen(a, b); assert.equal(r.eintraege.W1.sterne, 5); assert.equal(r.eintraege.W2.sterne, 4); assert.ok(!r.gpx.W3); assert.ok(r.gpx.W4); assert.ok(r.bilder.b1); assert.deepEqual(fuehreZusammen(b, a), fuehreZusammen(a, b));

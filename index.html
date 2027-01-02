@@ -128,7 +128,7 @@
           <option value="alpin">Am alpinsten</option>
           <option value="lang">Am längsten</option>
           <option value="kurz">Am kürzesten</option>
-          <option value="note">Beste Bewertung</option>
+          <option value="note">Bewertung</option>
         </select><svg class="i"><use href="#i-runter"/></svg></label>
       <div class="rechts">
         <button type="button" class="marke" id="liste-knopf"><svg class="i"><use href="#i-liste"/></svg><span>Liste</span></button>
@@ -144,6 +144,7 @@
 <dialog id="filter" class="blattdialog" aria-labelledby="f-titel">
   <div class="dkopf"><h2 id="f-titel" tabindex="-1" autofocus>Filter</h2><button type="button" data-zu aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="dinhalt">
+    <fieldset><legend>Tourenart</legend><div class="wahl-reihe" id="f-rund"></div><p class="klein">Rundtour heißt: am Auto los und wieder am Auto an.</p></fieldset>
     <div class="feld"><label for="suche">Name oder Gebiet</label><input id="suche" type="search" autocomplete="off" placeholder="z. B. Mosel"></div>
     <fieldset><legend>Reise</legend><div class="wahl-reihe" id="f-reise"></div></fieldset>
     <div class="regler"><label for="f-fahrt">Anfahrt höchstens <output id="o-fahrt"></output></label><input id="f-fahrt" type="range" min="30" max="240" step="15"></div>

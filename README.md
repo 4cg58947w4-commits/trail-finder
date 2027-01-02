@@ -1,7 +1,7 @@
 # Trail-Finder
 
 Web-App für den Home-Bildschirm: technische und alpine Tagestouren zum Wandern, Trailrunning und Mountainbiken, Fahrzeiten ab Remscheid.
-Karte, Filter, Live-Wetter je Tour, Tagesplan mit Abfahrtszeit, Fotos, Höhenprofil, GPX und Standort auf der Strecke. Startet auch ohne Netz.
+Karte, Filter, Live-Wetter je Tour, Tagesplan mit Abfahrtszeit, Parkplatz, Fotos, Höhenprofil, GPX und Standort auf der Strecke. Startet auch ohne Netz.
 
 Ohne Server, ohne Konto, ohne Auswertung. Eigene Sterne, Notizen, Bilder und GPX-Dateien bleiben auf dem Gerät. **Hier im Repository keine persönlichen Angaben ablegen, es ist öffentlich.**
 
@@ -31,7 +31,18 @@ Wird beim Öffnen geladen, höchstens einmal je Stunde. Wer die App nicht öffne
 | `sw.js` | Start ohne Netz, Fotos und Kartenkacheln im Zwischenspeicher |
 | `daten/` | `touren.json`, `strecken.json` (Polylines und Höhen), `fotos.json`, `wetterorte.json` |
 | `gpx/`, `foto/` | fertige GPX-Dateien, Fotos mit Vorschaubildern in `foto/klein/` |
-| `werkzeug/`, `test/` | Skripte und Prüfungen |
+| `werkzeug/`, `test/` | Skripte, Rechercheseiten für neue Touren und Prüfungen |
+
+## Neue Tour aufnehmen
+
+Diese Angaben sind Pflicht, `npm test` prüft sie:
+
+1. **Runde zuerst.** Gesucht sind Touren, die am Auto beginnen und enden. `route` ist `runde`, `hinzurueck`, `park` (Trailpark) oder `strecke`. Nur `strecke` endet woanders und braucht `zurueck`, zum Beispiel „mit der Rurtalbahn“. Solche Touren zeigt die App erst mit „Alle Touren“
+2. **Parkplatz.** `parken` nennt mindestens einen, der empfohlene steht vorn: `name`, `pos`, `preis` (leer, wenn nicht angegeben), `osm` (Objekt in OpenStreetMap), bei Bedarf `info`. `werkzeug/parken.html?punkt=50.515,6.987&um=700` findet öffentliche Parkplätze, danach mit der Tourenseite abgleichen
+3. **Track.** `werkzeug/strecke.html` baut aus einer markierten Route (`?relation=7904347`) oder aus Wegpunkten (`?punkte=50.1,7.1|50.2,7.2`) den Eintrag für `daten/strecken.json` und sagt, ob es eine Runde ist
+4. **Fußweg vom Auto.** `werkzeug/strecke.html?zubringer=W1` sucht ihn, `node werkzeug/zubringer.mjs zeilen.txt` hängt ihn an. So beginnt und endet jedes GPX am Parkplatz
+
+Die beiden Seiten laufen im Browser auf der ausgelieferten Adresse und lesen die Daten von `main`. GitHub hält sie bis zu fünf Minuten zurück, `&stand=<Commit>` nimmt einen bestimmten Stand.
 
 ## Ändern und ausliefern
 

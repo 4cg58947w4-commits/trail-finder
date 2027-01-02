@@ -8,7 +8,7 @@
   "land": "DE",
   "start": [50.51498, 6.98658],
   "startort": "Altenburger Straße, Altenahr",
-  "parken": [{"name": "Parkplatz Bahnhof Altenahr", "pos": [50.5158, 6.9887], "preis": "bis 2 Stunden 2 €, höchstens 5 € am Tag", "osm": "way/131609828", "info": "80 Plätze, rund um die Uhr offen"}, {"name": "Wanderparkplatz am Steinerberghaus", "pos": [50.49572, 7.01642], "preis": "kostenlos", "osm": "way/1531222760", "info": "30 Plätze oben an der Strecke, geschottert"}],
+  "parken": [{"name": "Parkplatz Bahnhof Altenahr", "pos": [50.5158, 6.9887], "preis": "bis 2 Stunden 2 €, höchstens 5 € am Tag", "osm": "way/131609828", "info": "80 Plätze, rund um die Uhr offen"}, {"name": "Wanderparkplatz am Steinerberghaus", "pos": [50.49572, 7.01642], "preis": "kostenlos", "osm": "way/1531222760", "info": "30 Plätze, geschottert"}],
   "route": "runde",
   "fahrtKm": 105,
   "fahrtMin": 75,
@@ -28,7 +28,7 @@
   "note": [4.7, 235, "Komoot", "https://www.komoot.com/smarttour/e2172709108"],
   "links": [["Tour bei Komoot", "https://www.komoot.com/de-de/tour/1819794388"], ["Teufelsloch", "https://www.ahrtal.com/de/pois/teufelsloch/poi.html"]],
   "track": "W1",
-  "gpxText": "Der Track ist 13,2 km lang und beginnt mit dem Teufelsloch bei km 0,4.",
+  "gpxText": "Das Teufelsloch kommt gleich am Anfang.",
   "wetter": [50.497, 7.017, 526],
   "dwd": "ahr"
  },
@@ -41,7 +41,7 @@
   "land": "DE",
   "start": [50.51563, 6.98971],
   "startort": "Altenahr",
-  "parken": [{"name": "Parkplatz Bahnhof Altenahr", "pos": [50.5158, 6.9887], "preis": "bis 2 Stunden 2 €, höchstens 5 € am Tag", "osm": "way/131609828", "info": "80 Plätze, rund um die Uhr offen"}, {"name": "Wanderparkplatz am Steinerberghaus", "pos": [50.49572, 7.01642], "preis": "kostenlos", "osm": "way/1531222760", "info": "30 Plätze oben an der Strecke, geschottert"}],
+  "parken": [{"name": "Parkplatz Bahnhof Altenahr", "pos": [50.5158, 6.9887], "preis": "bis 2 Stunden 2 €, höchstens 5 € am Tag", "osm": "way/131609828", "info": "80 Plätze, rund um die Uhr offen"}, {"name": "Wanderparkplatz am Steinerberghaus", "pos": [50.49572, 7.01642], "preis": "kostenlos", "osm": "way/1531222760", "info": "30 Plätze, geschottert"}],
   "route": "runde",
   "fahrtKm": 105,
   "fahrtMin": 75,
@@ -121,7 +121,6 @@
   "note": [5.0, 1, "Outdooractive", "https://www.outdooractive.com/de/route/wanderung/moseltal/rundwanderung-ueber-camont-klettersteig-und-calmont-hoehenweg/272889485/"],
   "links": [["Tour bei Outdooractive", "https://www.outdooractive.com/de/route/wanderung/moseltal/rundwanderung-ueber-camont-klettersteig-und-calmont-hoehenweg/272889485/"]],
   "track": "W4",
-  "gpxText": "Der Track ist 6,5 km lang.",
   "wetter": [50.11, 7.127, 384],
   "dwd": "mosel"
  },
@@ -215,7 +214,6 @@
   "note": [4.9, 1428, "Komoot", "https://www.komoot.com/smarttour/e1387663903"],
   "links": [["Traumschleife Baybachklamm", "https://www.saar-hunsrueck-steig.de/tour/traumschleife-baybachklamm-2c9d55bbdf"]],
   "track": "W7",
-  "gpxText": "Der Track ist 9,7 km lang.",
   "wetter": [50.129, 7.465, 357],
   "dwd": "mittelrhein"
  },
@@ -248,7 +246,7 @@
   "note": [4.8, 155, "Komoot", "https://www.komoot.com/highlight/2975593", "für den Kammweg am Rotenfels, also die Variante"],
   "links": [["Touren bei Outdooractive", "https://www.outdooractive.com/de/reisefuehrer/naturschutzgebiet/gans-und-rheingrafenstein/9016818/"], ["Variante mit Rotenfels", "https://www.alltrails.com/de/explore/map/rheingrafenstein-rotenfels-rundweg"]],
   "track": "W8",
-  "gpxText": "Der Track ist 14,4 km lang und läuft ohne den Rotenfels.",
+  "gpxText": "Er läuft ohne den Rotenfels.",
   "wetter": [49.788, 7.857, 340],
   "dwd": "nahe"
  },
@@ -281,7 +279,7 @@
   "note": [4.8, 2210, "Komoot", "https://www.komoot.com/smarttour/e2386608662/geniesserpfad-karlsruher-grat"],
   "links": [["Tour bei AllTrails", "https://www.alltrails.com/de/route/germany/baden-wurttemberg/karlsruher-grat-geniesserpfad"]],
   "track": "W9",
-  "gpxText": "Der Track ist 11,7 km lang und führt über den Grat.",
+  "gpxText": "Er führt über den Grat.",
   "wetter": [48.566, 8.193, 832],
   "dwd": "schwarzwald"
  },
@@ -315,7 +313,7 @@
   "note": [4.7, 5594, "Komoot", "https://www.komoot.com/smarttour/e731103685"],
   "links": [["Nationalpark Harz", "https://www.nationalpark-harz.de/de/natur-erleben/wandern/w4eckerloch/"]],
   "track": "W10",
-  "gpxText": "Der Track enthält nur den Aufstieg (4,8 km). Zurück auf gleichem Weg, über die Brockenstraße oder mit der Bahn.",
+  "gpxText": "Hinauf geht es über den Eckerlochstieg, zurück über Brockenstraße und Alte Bobbahn.",
   "wetter": [51.799, 10.616, 1140],
   "dwd": "harz"
  },
@@ -347,7 +345,6 @@
   "note": [5.0, 3, "alpenvereinaktiv", "https://www.alpenvereinaktiv.com/de/tour/klippenrunde-zwischen-schierke-und-drei-annen-hohne/167847626/"],
   "links": [["Tour bei alpenvereinaktiv", "https://www.alpenvereinaktiv.com/de/tour/klippenrunde-zwischen-schierke-und-drei-annen-hohne/167847626/"]],
   "track": "W11",
-  "gpxText": "Der Track ist 13,2 km lang.",
   "wetter": [51.782, 10.69, 887],
   "dwd": "schierke"
  },
@@ -379,7 +376,7 @@
   "note": [5.0, 3, "Outdooractive", "https://www.outdooractive.com/de/route/wanderung/eifel/rureifel-ueber-die-buntsandsteinfelsen-durchs-rurtal/58802034/"],
   "links": [["Tour bei Outdooractive", "https://www.outdooractive.com/de/route/wanderung/eifel/rureifel-ueber-die-buntsandsteinfelsen-durchs-rurtal/58802034/"], ["Umleitung Buntsandsteinroute", "https://www.rureifel-tourismus.de/touren/buntsandsteinroute"]],
   "track": "W12",
-  "gpxText": "Der Track läuft von Obermaubach nach Abenden (16,6 km). Zurück mit der Rurtalbahn. Als Runde: Felsenrunde Nideggen.",
+  "gpxText": "Er führt bis zum Bahnhof Abenden. Zurück geht es mit der Rurtalbahn, der Bahnhof Obermaubach liegt 300 m vom Parkplatz. Als Runde gibt es hier die Felsenrunde Nideggen.",
   "wetter": [50.705, 6.46, 361],
   "dwd": "rureifel",
   "zurueck": "mit der Rurtalbahn"
@@ -412,7 +409,7 @@
   "note": [4.8, 886, "Komoot", "https://www.komoot.com/smarttour/e105569765"],
   "links": [["Große Runde bei Outdooractive", "https://www.outdooractive.com/de/route/wanderung/belgium/im-tal-der-ambleve-entlang-der-wildbaeche-ninglinspo-und-chefna/1485141/"]],
   "track": "W13",
-  "gpxText": "Der Track ist die kurze Runde AY21: 6,1 km, rund 230 Hm.",
+  "gpxText": "Das ist die kurze Runde AY21 mit rund 230 Hm.",
   "wetter": [50.46, 5.764, 387],
   "dwd": "ardennen"
  },
@@ -443,7 +440,6 @@
   "note": [4.6, 7, "Outdooractive", "https://www.outdooractive.com/de/route/wanderung/region-muellerthal/berdorfer-felsenrunde/18797854/"],
   "links": [["Tour bei Outdooractive", "https://www.outdooractive.com/de/route/wanderung/region-muellerthal/berdorfer-felsenrunde/18797854/"]],
   "track": "W14",
-  "gpxText": "Der nachgebaute Track ist 17,8 km lang.",
   "wetter": [49.837, 6.361, 389],
   "dwd": "muellerthal"
  },
@@ -505,7 +501,6 @@
   "note": [4.7, 1414, "Komoot", "https://www.komoot.com/smarttour/e356271732"],
   "links": [["Gerolsteiner Felsenpfad", "https://www.eifelsteig.de/touren/gerolsteiner-felsenpfad"]],
   "track": "W16",
-  "gpxText": "Der Track ist 8,1 km lang.",
   "wetter": [50.24, 6.677, 522],
   "dwd": "vulkaneifel"
  },
@@ -518,7 +513,7 @@
   "land": "DE",
   "start": [51.32487, 8.54142],
   "startort": "Bruchhausen, Parkplatz Bruchhauser Steine",
-  "parken": [{"name": "Besucherparkplatz Bruchhauser Steine", "pos": [51.32414, 8.53689], "preis": "3,50 €", "osm": "way/43062022", "info": "80 Plätze"}],
+  "parken": [{"name": "Besucherparkplatz Bruchhauser Steine", "pos": [51.32414, 8.53689], "preis": "3,50 €", "osm": "way/43062022", "info": "80 Plätze"}, {"name": "Wanderparkplatz Bruchhausen, am Ortseingang", "pos": [51.32332, 8.52708], "preis": "kostenlos", "osm": "way/297590157", "info": "auch der bessere Start für die lange Runde"}],
   "route": "runde",
   "fahrtKm": 139,
   "fahrtMin": 95,
@@ -540,7 +535,7 @@
   "note": [4.9, 2600, "Komoot", "https://www.komoot.com/highlight/279836", "für den Feldstein"],
   "links": [["Bruchhauser Steine", "https://www.bruchhauser-steine.de/"], ["Feldstein und lange Runde bei Komoot", "https://www.komoot.com/highlight/279836"]],
   "track": "W17",
-  "gpxText": "Der Track ist der Erlebnispfad an den Felsen, 2,3 km.",
+  "gpxText": "Er zeigt den Erlebnispfad an den Felsen.",
   "wetter": [51.321, 8.544, 727],
   "dwd": "bruchhausen"
  },
@@ -572,7 +567,6 @@
   "note": [4.7, 844, "Komoot", "https://www.komoot.com/smarttour/e1408009426"],
   "links": [["Pays de Bouillon", "https://www.paysdebouillon.be/nl/details/LOD-A0-0026-1U6C&type=8"], ["Beschreibung (niederländisch)", "https://allesoverdeardennen.nl/laddertjeswandeling-bij-rochehaut/"]],
   "track": "W18",
-  "gpxText": "Der Track ist 4,7 km lang.",
   "wetter": [49.836, 5.011, 377],
   "dwd": "semois"
  },
@@ -603,7 +597,6 @@
   "note": [5.0, 8, "AllTrails", null],
   "links": [["Klettersteig-Beschreibung", "https://klettersteig.de/klettersteig/rabenacksteig/1758"], ["Runde mit Rheinsteig", "https://www.blum-wolfgang.de/wordpress/portfolio-item/24-h-rheinsteig-pur/"]],
   "track": "W19",
-  "gpxText": "Der nachgebaute Track ist 8,5 km lang.",
   "wetter": [50.169, 7.709, 272],
   "dwd": "loreley"
  },
@@ -616,7 +609,7 @@
   "land": "DE",
   "start": [50.68837, 6.48438],
   "startort": "Zülpicher Tor, Nideggen",
-  "parken": [{"name": "Parkplatz Zülpicher Tor, Nideggen", "pos": [50.68828, 6.48388], "preis": "gebührenpflichtig", "osm": "way/23469472", "info": "rund um die Uhr offen"}, {"name": "Parkbuchten an der Bahnhofstraße, Nideggen", "pos": [50.69117, 6.48193], "preis": "kostenlos", "osm": "way/199528875", "info": "nur 11 Plätze, direkt an der Strecke"}],
+  "parken": [{"name": "Parkplatz Zülpicher Tor, Nideggen", "pos": [50.68828, 6.48388], "preis": "gebührenpflichtig", "osm": "way/23469472", "info": "rund um die Uhr offen"}, {"name": "Parkbuchten an der Bahnhofstraße, Nideggen", "pos": [50.69117, 6.48193], "preis": "kostenlos", "osm": "way/199528875", "info": "nur 11 Plätze"}],
   "route": "runde",
   "fahrtKm": 91,
   "fahrtMin": 70,
@@ -635,7 +628,7 @@
   "status": ["pruefen", "Für die Buntsandsteinroute ist bis etwa April 2027 eine Umleitung angekündigt (Hangsicherung). Ob sie diese Runde trifft, steht nicht dabei.", "Rureifel-Tourismus", null],
   "links": [["Beschreibung bei ich-geh-wandern", "https://www.ich-geh-wandern.de/buntsandsteinfelsen-und-ruraue-bei-nideggen-rur-eifel"], ["Weg 27 auf der Karte", "https://hiking.waymarkedtrails.org/#route?id=7904347"]],
   "track": "W20",
-  "gpxText": "Der Track folgt dem markierten Weg 27, Felsen zuerst.",
+  "gpxText": "Er folgt dem markierten Weg 27, Felsen zuerst.",
   "wetter": [50.705, 6.46, 361],
   "dwd": "rureifel"
  },
@@ -666,7 +659,6 @@
   "note": [4.7, 45, "Komoot", "https://www.komoot.com/smarttour/3483067", "für eine ähnliche Laufrunde, 25,6 km"],
   "links": [["Tour bei bergfex", "https://www.bergfex.at/sommer/nordrhein-westfalen/touren/trailrunning/1149062,siebengebirge-ueber-7-berge"]],
   "track": "T1",
-  "gpxText": "Der nachgebaute Track ist 23,2 km lang.",
   "wetter": [50.683, 7.248, 443],
   "dwd": "siebengebirge"
  },
@@ -697,7 +689,6 @@
   "note": [4.7, 1095, "Komoot", "https://www.komoot.com/smarttour/e1987047210", "für eine ähnliche Wanderrunde, 11,7 km"],
   "links": [["Tour bei AllTrails", "https://www.alltrails.com/de/route/germany/north-rhine-westphalia/traumhafte-siebengebirgsrunde-mit-lowenburg-und-drachenfels"]],
   "track": "T2",
-  "gpxText": "Der nachgebaute Track ist 16,5 km lang.",
   "wetter": [50.664, 7.251, 434],
   "dwd": "siebengebirge"
  },
@@ -796,7 +787,7 @@
   "land": "DE",
   "start": [50.51498, 6.98658],
   "startort": "Altenburger Straße, Altenahr",
-  "parken": [{"name": "Parkplatz Bahnhof Altenahr", "pos": [50.5158, 6.9887], "preis": "bis 2 Stunden 2 €, höchstens 5 € am Tag", "osm": "way/131609828", "info": "80 Plätze, rund um die Uhr offen"}, {"name": "Wanderparkplatz am Steinerberghaus", "pos": [50.49572, 7.01642], "preis": "kostenlos", "osm": "way/1531222760", "info": "30 Plätze oben an der Strecke, geschottert"}],
+  "parken": [{"name": "Parkplatz Bahnhof Altenahr", "pos": [50.5158, 6.9887], "preis": "bis 2 Stunden 2 €, höchstens 5 € am Tag", "osm": "way/131609828", "info": "80 Plätze, rund um die Uhr offen"}, {"name": "Wanderparkplatz am Steinerberghaus", "pos": [50.49572, 7.01642], "preis": "kostenlos", "osm": "way/1531222760", "info": "30 Plätze, geschottert"}],
   "route": "runde",
   "fahrtKm": 105,
   "fahrtMin": 75,
@@ -815,7 +806,7 @@
   "note": [4.7, 235, "Komoot", "https://www.komoot.com/smarttour/e2172709108", "als Wanderung"],
   "links": [["Teufelsloch", "https://www.ahrtal.com/de/pois/teufelsloch/poi.html"]],
   "track": "W1",
-  "gpxText": "Gleicher Track wie W1.",
+  "gpxText": "Es ist der gleiche Track wie beim Altenahrer Gipfelweg.",
   "wetter": [50.497, 7.017, 526],
   "dwd": "ahr"
  },
@@ -875,7 +866,7 @@
   "note": [4.9, 665, "Komoot", "https://www.komoot.com/smarttour/3566527", "für eine ähnliche Runde ab Solingen-Schaberg"],
   "links": [["Tour bei Outdooractive", "https://www.outdooractive.com/de/route/wanderung/bergisches-land/rund-um-die-muengstener-bruecke-bis-burg/230192309/"]],
   "track": "T8",
-  "gpxText": "Der nachgebaute Track nutzt die Schwebefähre. Betriebszeiten prüfen oder die Brücke nehmen.",
+  "gpxText": "Er nutzt die Schwebefähre. Betriebszeiten prüfen oder die Brücke nehmen.",
   "wetter": [51.142, 7.157, 231],
   "dwd": "bergisch"
  },
@@ -1212,7 +1203,7 @@
   "wann": "nur trocken und bei Tageslicht",
   "links": [["Klingentrail", "https://www.klingentrail.de/"]],
   "track": "M11",
-  "gpxText": "Der Track zeigt die Abfahrt aus OpenStreetMap, 0,8 km.",
+  "gpxText": "Er zeigt die Abfahrt aus OpenStreetMap.",
   "wetter": [51.187, 7.093, 225],
   "dwd": "bergisch"
  },
@@ -1223,7 +1214,7 @@
   "gebiet": "Bergisches Land",
   "region": "Bergisches Land",
   "land": "DE",
-  "start": [51.16, 7.134],
+  "start": [51.16761, 7.13698],
   "startort": "Brückenpark Müngsten",
   "parken": [{"name": "Parkplatz Brückenpark Müngsten", "pos": [51.16761, 7.13698], "preis": "kostenlos", "osm": "way/27368511", "info": "190 Plätze an der B 229"}],
   "route": "hinzurueck",

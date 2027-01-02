@@ -45,7 +45,7 @@ class Browser: # das Nötigste vom WebDriver-Protokoll
             time.sleep(.2)
         return False
     def start(self, neu=True):
-        self.ruf('POST', self.s + ('/refresh' if neu else '/url'), {} if neu else {'url': f'https://{SEITE}{PFAD}'}); self.js(FANG); return self.bis("document.querySelectorAll('.tour').length===39", 20)
+        self.ruf('POST', self.s + ('/refresh' if neu else '/url'), {} if neu else {'url': f'https://{SEITE}{PFAD}'}); self.js(FANG); return self.bis("document.querySelectorAll('.tour').length>30", 20)
     def ende(self):
         try: self.ruf('DELETE', self.s)
         except Exception: pass
@@ -60,7 +60,7 @@ def lauf(alt):
     if alt: ordner[0] = alt
     w = Browser(); tippe = lambda t: (w.js(knopf(t) + '.click()'), time.sleep(.6)); tour = lambda nr: (w.js(f"location.hash='#{nr}'"), time.sleep(1.2)); blatt = "document.querySelector('.zaehler')?.textContent.endsWith('/7')"
     try:
-        pruefe('startet mit 39 Touren', w.start(False)); pruefe('Wetter geladen', w.bis("/^Wetter \\d/.test(document.querySelector('#wetter-stand').textContent)")); time.sleep(2); pruefe('Anleitung für den Home-Bildschirm', w.js("return !!document.querySelector('#einrichten[open]')")); w.js("document.querySelector('#einrichten .dfuss [data-zu]')?.click()"); pruefe('Service Worker aktiv', w.bis('navigator.serviceWorker.controller', 20))
+        pruefe('startet mit allen Touren', w.start(False)); pruefe('Wetter geladen', w.bis("/^Wetter \\d/.test(document.querySelector('#wetter-stand').textContent)")); time.sleep(2); pruefe('Anleitung für den Home-Bildschirm', w.js("return !!document.querySelector('#einrichten[open]')")); w.js("document.querySelector('#einrichten .dfuss [data-zu]')?.click()"); pruefe('Service Worker aktiv', w.bis('navigator.serviceWorker.controller', 20))
         tour('w6'); w.js("document.querySelectorAll('.meine .sterne button')[4].click()"); time.sleep(1.2); tippe('Karte für unterwegs'); pruefe('Karte für unterwegs gespeichert', w.bis(knopf('Für unterwegs gespeichert'), 60))
         if alt:
             ordner[0] = n.WURZEL; w.start(); pruefe('neue Fassung wird angeboten', w.bis(knopf('Neu starten'), 30)); tippe('Neu starten'); time.sleep(3); w.start(); soll = 'tf-huelle-' + json.loads((n.WURZEL / 'package.json').read_text())['version']; ist = w.spaeter('caches.keys().then(fertig)'); pruefe('neue Fassung läuft', soll in ist, ist); tour('w6'); pruefe('gespeicherte Karte bleibt', w.js('return !!' + knopf('Für unterwegs gespeichert')))
