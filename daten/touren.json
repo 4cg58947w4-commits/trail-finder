@@ -1093,7 +1093,7 @@
   "land": "DE",
   "start": [50.53259, 7.12623],
   "startort": "Ahr Trail Park, Bad Neuenahr",
-  "parken": [{"name": "Parkplatz am Ahr Trail Park, Bad Neuenahr", "pos": [50.53313, 7.13264], "preis": "kostenlos", "osm": "way/294791568", "info": "50 Plätze, geschottert"}, {"name": "Parkplatz Paradieswiese, Bad Neuenahr", "pos": [50.53069, 7.13331], "preis": "kostenlos", "osm": "way/40748153", "info": "40 Plätze"}],
+  "parken": [{"name": "Waldparkplatz Königsfelder Straße, Bad Neuenahr", "pos": [50.53313, 7.13264], "preis": "kostenlos", "osm": "way/294791568", "info": "50 Plätze, geschottert"}, {"name": "Parkplatz Paradieswiese, Bad Neuenahr", "pos": [50.53069, 7.13331], "preis": "kostenlos", "osm": "way/40748153", "info": "40 Plätze"}],
   "route": "park",
   "fahrtKm": 107,
   "fahrtMin": 80,

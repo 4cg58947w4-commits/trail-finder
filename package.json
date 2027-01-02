@@ -1,6 +1,6 @@
 {
   "name": "trail-finder",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Technische und alpine Tagestouren mit Live-Wetter, Karte und GPX, als Web-App für den Home-Bildschirm",
   "type": "module",

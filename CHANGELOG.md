@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1 (02.01.2027)
+
+- Parkplätze nachgeprüft: Gebührenzeiten ergänzt, Namen genauer, bessere Plätze in Stavelot und St. Goarshausen
+
 ## 1.1.0 (02.01.2027)
 
 - Auswahl „Nur Rundtouren“ oder „Alle Touren“ oben im Filter. Voreingestellt sind Rundtouren: am Auto los und wieder am Auto an
